@@ -566,7 +566,23 @@ quizTimeTaken=Math.floor((Date.now()-quizStartTime)/1000);
 const minutes=Math.floor(quizTimeTaken/60);
 const seconds=quizTimeTaken%60;
 
-const formattedTime=minutes+"m "+seconds+"s"; 
+const formattedTime=minutes+"m "+seconds+"s";
+ const completedResult = {
+ warName: document.getElementById('quizWarName').textContent,
+ score: correct,
+ total: total,
+ wrong: wrong,
+ accuracy: accuracy,
+ timeTaken: quizTimeTaken,
+ formattedTime: formattedTime,
+ completedAt: new Date().toLocaleString()
+};
+
+let warHistory = JSON.parse(localStorage.getItem('gkArenaResults')) || [];
+
+warHistory.push(completedResult);
+
+localStorage.setItem('gkArenaResults', JSON.stringify(warHistory)); 
  content.innerHTML=`
   <div style="background:#111c2e;border:1px solid #26354c;border-radius:22px;padding:24px;text-align:center">
 
