@@ -374,7 +374,49 @@ renderArenaWars();
 
 let quizQuestions=[];
 let currentQuestionIndex=0;
+function renderQuestion(){
+ const content=document.getElementById('quizContent');
 
+ if(!content||!quizQuestions.length)return;
+
+ const q=quizQuestions[currentQuestionIndex];
+
+ content.innerHTML=`
+  <div style="background:#111c2e;border:1px solid #26354c;border-radius:22px;padding:20px">
+
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <span style="color:#60a5fa;font-weight:bold">
+     Question ${currentQuestionIndex+1} / ${quizQuestions.length}
+    </span>
+    <span style="color:#94a3b8;font-size:13px">⚔️ LIVE WAR</span>
+   </div>
+
+   <h3 style="font-size:18px;line-height:1.6;margin-bottom:22px">
+    ${q.question}
+   </h3>
+
+   <div style="display:flex;flex-direction:column;gap:12px">
+
+    <button class="answer-option" onclick="selectAnswer('A')">
+     <strong>A.</strong> ${q.optionA}
+    </button>
+
+    <button class="answer-option" onclick="selectAnswer('B')">
+     <strong>B.</strong> ${q.optionB}
+    </button>
+
+    <button class="answer-option" onclick="selectAnswer('C')">
+     <strong>C.</strong> ${q.optionC}
+    </button>
+
+    <button class="answer-option" onclick="selectAnswer('D')">
+     <strong>D.</strong> ${q.optionD}
+    </button>
+
+   </div>
+  </div>
+ `;
+}
 async function startWar(war){
  const title=document.getElementById('quizWarName');
  const content=document.getElementById('quizContent');
