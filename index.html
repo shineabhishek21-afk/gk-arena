@@ -500,6 +500,16 @@ function selectAnswer(selected){
   </div>
  `;
 }  
+function nextQuestion(){
+ currentQuestionIndex++;
+ answerLocked=false;
+
+ if(currentQuestionIndex<quizQuestions.length){
+  renderQuestion();
+ }else{
+  alert("War completed!");
+ }
+}  
 async function startWar(war){
  const title=document.getElementById('quizWarName');
  const content=document.getElementById('quizContent');
