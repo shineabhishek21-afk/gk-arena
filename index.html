@@ -622,9 +622,14 @@ const formattedTime=minutes+"m "+seconds+"s";
 }
 
 function retryWar(){
+ clearInterval(questionTimerInterval);
+
  quizScore=0;
  currentQuestionIndex=0;
  answerLocked=false;
+
+ quizStartTime=Date.now();
+ quizTimeTaken=0;
 
  renderQuestion();
 }
