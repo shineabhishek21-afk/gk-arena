@@ -394,6 +394,7 @@ renderArenaWars();
 
 let quizQuestions=[];
 let currentQuestionIndex=0;
+let currentWarTimer=50;  
 function renderQuestion(){
  const content=document.getElementById('quizContent');
 
@@ -434,8 +435,44 @@ function renderQuestion(){
     </button>
 
    </div>
-  </div>
+   </div>
  `;
+ startQuestionTimer();
+}
+function startQuestionTimer(){
+ clearInterval(questionTimerInterval);
+
+ questionTimerSeconds=Number(currentWarTimer)||50;
+
+ updateQuestionTimerDisplay();
+
+ questionTimerInterval=setInterval(()=>{
+  questionTimerSeconds--;
+
+  updateQuestionTimerDisplay();
+
+  if(questionTimerSeconds<=0){
+   clearInterval(questionTimerInterval);
+
+   if(!answerLocked){
+    selectAnswer("TIMEOUT");
+   }
+  }
+ },1000);
+}
+
+function updateQuestionTimerDisplay(){
+ const display=document.getElementById('questionTimerDisplay');
+
+ if(display){
+  display.textContent="⏱️ "+questionTimerSeconds+"s";
+
+  if(questionTimerSeconds<=10){
+   display.style.color="#ef4444";
+  }else{
+   display.style.color="#fbbf24";
+  }
+ }
 }
 let quizScore=0;
 let answerLocked=false;
@@ -592,6 +629,7 @@ async function startWar(war){
  }
 
  title.textContent=war.name||'Live War';
+ currentWarTimer=Number(war.timer)||50; 
 
  content.innerHTML=`
   <div class="empty">
