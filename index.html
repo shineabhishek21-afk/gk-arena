@@ -437,6 +437,69 @@ function renderQuestion(){
   </div>
  `;
 }
+let quizScore=0;
+let answerLocked=false;
+
+function selectAnswer(selected){
+ if(answerLocked)return;
+
+ answerLocked=true;
+
+ const q=quizQuestions[currentQuestionIndex];
+ const correct=String(q.correctAnswer).trim().toUpperCase();
+ const chosen=String(selected).trim().toUpperCase();
+
+ const isCorrect=chosen===correct;
+
+ if(isCorrect){
+  quizScore++;
+ }
+
+ const buttons=document.querySelectorAll('.answer-option');
+
+ buttons.forEach(button=>{
+  button.disabled=true;
+  button.style.opacity='0.75';
+ });
+
+ const selectedButton=document.querySelector(
+  '.answer-option[onclick="selectAnswer(\''+selected+'\')"]'
+ );
+
+ if(selectedButton){
+  selectedButton.style.border=isCorrect
+   ?'2px solid #22c55e'
+   :'2px solid #ef4444';
+
+  selectedButton.style.background=isCorrect
+   ?'#153c2a'
+   :'#3b1c25';
+ }
+
+ const content=document.getElementById('quizContent');
+
+ content.innerHTML+=`
+  <div style="margin-top:18px;padding:18px;border-radius:16px;background:${isCorrect?'#153c2a':'#3b1c25'};border:1px solid ${isCorrect?'#22c55e':'#ef4444'}">
+
+   <h3 style="color:${isCorrect?'#4ade80':'#f87171'}">
+    ${isCorrect?'✅ Correct Answer!':'❌ Incorrect Answer'}
+   </h3>
+
+   <p style="margin-top:10px;color:#f1f5f9">
+    Correct Answer: ${correct}
+   </p>
+
+   <p style="margin-top:10px;color:#cbd5e1">
+    ${q.explanation||'No explanation available.'}
+   </p>
+
+   <button onclick="nextQuestion()" style="margin-top:18px;width:100%;padding:14px;border:0;border-radius:12px;background:#60a5fa;color:#0b1220;font-weight:bold">
+    ${currentQuestionIndex<quizQuestions.length-1?'Next Question →':'Finish War →'}
+   </button>
+
+  </div>
+ `;
+}  
 async function startWar(war){
  const title=document.getElementById('quizWarName');
  const content=document.getElementById('quizContent');
