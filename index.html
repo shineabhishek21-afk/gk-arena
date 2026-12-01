@@ -369,6 +369,29 @@ renderArenaWars();
 </nav>
 <div class="toast" id="toast"></div>
 <script>
+ 
+function startWar(war){
+ const title=document.getElementById('quizWarName');
+ const content=document.getElementById('quizContent');
+
+ if(!title||!content)return;
+
+ title.textContent=war.name||'Live War';
+
+ content.innerHTML=`
+  <div class="empty">
+   <div class="empty-icon">⚔️</div>
+   <h3>${'War Ready!'}</h3>
+   <p>Your ${war.questions||0} question battle is being prepared.</p>
+   <p style="margin-top:10px">Topic: ${war.topic||'General Knowledge'}</p>
+   <p style="margin-top:8px">Timer: ${war.timer||0} seconds</p>
+   <p style="margin-top:15px">Question data needs to be connected before the actual quiz can begin.</p>
+   <button onclick="navigate('arena')" style="margin-top:18px;padding:12px 20px;border:0;border-radius:12px;background:#1677ff;color:white;font-weight:bold">Back to Arena</button>
+  </div>`;
+
+ navigate('quiz');
+}
+  
 function navigate(id){
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
  const target=document.getElementById(id);
