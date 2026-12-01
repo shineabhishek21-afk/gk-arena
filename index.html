@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>GK ARENA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b1220;--panel:#111c2e;--card:#172238;
+  --border:#26354c;--text:#f1f5f9;--muted:#94a3b8;
+  --green:#22c55e;--blue:#60a5fa;--gold:#fbbf24;
+}
+body{
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;
+}
+button{font:inherit;cursor:pointer}
+.app{max-width:760px;margin:auto;min-height:100vh;padding:18px 16px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+ width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#1d4d3a,#123126);
+ display:grid;place-items:center;font-size:23px;border:1px solid #2c634b;
+}
+.brand h1{font-size:22px;letter-spacing:1px}
+.brand p{font-size:11px;color:var(--muted);letter-spacing:1.5px;margin-top:3px}
+.profile{
+ width:42px;height:42px;border-radius:50%;background:#1e293b;
+ border:1px solid var(--border);display:grid;place-items:center;font-size:20px
+}
+.welcome{
+ background:linear-gradient(135deg,#162b43,#14263a 60%,#18332e);
+ border:1px solid #29445b;border-radius:24px;padding:24px 20px;
+ margin-bottom:22px;position:relative;overflow:hidden;
+}
+.welcome:after{content:"⚡";position:absolute;font-size:100px;right:8px;bottom:-20px;opacity:.07}
+.welcome .small{color:#a9bfd4;font-size:13px}
+.welcome h2{font-size:24px;margin:9px 0;max-width:340px}
+.welcome p{color:#b7c7d8;font-size:13px;line-height:1.6;max-width:330px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 13px}
+.section-head h2{font-size:17px}
+.section-head span{font-size:12px;color:var(--muted)}
+.arena-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.feature{
+ border-radius:22px;padding:19px;min-height:170px;display:flex;flex-direction:column;
+ justify-content:space-between;transition:transform .2s,border .2s;
+}
+.feature:active,.subject:active{transform:scale(.98)}
+.live-card{background:linear-gradient(145deg,#163b30,#112b24);border:1px solid #276448}
+.practice-card{background:linear-gradient(145deg,#233451,#18253c);border:1px solid #344b6c}
+.feature-icon{font-size:28px}
+.feature h3{font-size:17px;margin:10px 0 5px}
+.feature p{font-size:12px;color:#b4c5d8;line-height:1.5}
+.feature button{
+ margin-top:14px;padding:10px;border-radius:12px;border:0;font-weight:700;
+ background:#22c55e;color:#062513;font-size:13px
+}
+.practice-card button{background:#60a5fa;color:#0b1b32}
+.live-pill{
+ display:inline-flex;align-items:center;gap:7px;color:#4ade80;
+ font-size:11px;font-weight:800;letter-spacing:1px;
+ background:#092c1c;border:1px solid #1c6642;border-radius:20px;
+ padding:6px 10px;width:max-content;
+}
+.dot{
+ width:8px;height:8px;border-radius:50%;background:#22c55e;
+ box-shadow:0 0 8px #22c55e;animation:pulse 1.5s infinite;
+}
+@keyframes pulse{
+ 0%{box-shadow:0 0 0 0 rgba(34,197,94,.65)}
+ 70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}
+ 100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}
+}
+.subject-list{display:flex;flex-direction:column;gap:11px}
+.subject{
+ background:var(--card);border:1px solid var(--border);border-radius:18px;
+ display:flex;align-items:center;padding:14px;gap:13px;transition:.2s;
+}
+.subject-icon{
+ width:48px;height:48px;border-radius:15px;background:#263650;
+ display:grid;place-items:center;font-size:23px;flex-shrink:0;
+}
+.subject-info{flex:1;min-width:0}
+.subject-info h3{font-size:15px}
+.subject-info p{font-size:11px;color:var(--muted);margin-top:4px}
+.subject-status{font-size:10px;color:var(--muted);white-space:nowrap}
+.subject-status.active{color:#4ade80;font-weight:800}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quick{
+ background:var(--panel);border:1px solid var(--border);border-radius:18px;
+ padding:17px;transition:.2s
+}
+.quick-icon{font-size:24px;margin-bottom:12px}
+.quick h3{font-size:14px;margin-bottom:5px}
+.quick p{font-size:11px;color:var(--muted);line-height:1.5}
+.view{display:none;animation:appear .25s ease}
+.view.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.page-title{font-size:23px;margin:8px 0}
+.page-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.empty{
+ text-align:center;padding:35px 20px;background:var(--panel);
+ border:1px solid var(--border);border-radius:22px;
+}
+.empty-icon{font-size:42px;margin-bottom:15px}
+.empty h3{margin-bottom:8px}
+.empty p{font-size:13px;color:var(--muted);line-height:1.6}
+.bottom-nav{
+ position:fixed;bottom:0;left:0;right:0;background:#101827;
+ border-top:1px solid #26354c;padding:10px 5px calc(10px + env(safe-area-inset-bottom));
+ display:flex;justify-content:space-around;z-index:5;
+}
+.nav-btn{
+ border:0;background:transparent;color:#8b9bb2;display:flex;flex-direction:column;
+ align-items:center;gap:4px;font-size:10px;min-width:55px;padding:5px 4px;
+}
+.nav-btn .ico{font-size:21px}
+.nav-btn.active{color:#60a5fa;font-weight:700}
+.nav-btn.active .ico{transform:translateY(-1px)}
+.toast{
+ position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+ background:#1e293b;border:1px solid #334155;border-radius:14px;
+ padding:12px 16px;font-size:13px;display:none;z-index:10;
+ max-width:90%;text-align:center;
+}
+@media(max-width:380px){
+ .app{padding-left:12px;padding-right:12px}
+ .welcome h2{font-size:21px}
+ .feature{padding:15px;min-height:165px}
+ .nav-btn{min-width:48px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header">
+ <div class="brand">
+  <div class="logo">🏆</div>
+  <div><h1>GK ARENA</h1><p>LEARN • COMPETE • CONQUER</p></div>
+ </div>
+ <div class="profile">👤</div>
+</header>
+
+<main>
+<section id="home" class="view active">
+ <div class="welcome">
+  <div class="small">WELCOME TO GK ARENA 👋</div>
+  <h2>Ready to challenge yourself?</h2>
+  <p>Build knowledge, improve accuracy and compete with confidence.</p>
+ </div>
+
+ <div class="section-head"><h2>⚔️ Your Arena</h2></div>
+ <div class="arena-grid">
+  <div class="feature live-card">
+   <div>
+    <div class="live-pill"><span class="dot"></span> LIVE ARENA</div>
+    <div class="feature-icon">⚔️</div>
+    <h3>Live Tests</h3>
+    <p>Join active competitions</p>
+   </div>
+   <button onclick="navigate('arena')">Enter Arena →</button>
+  </div>
+  <div class="feature practice-card">
+   <div>
+    <div class="feature-icon">📚</div>
+    <h3>Practice</h3>
+    <p>Learn at your own pace</p>
+   </div>
+   <button onclick="navigate('practice')">Start Practice →</button>
+  </div>
+ </div>
+
+ <div class="section-head"><h2>📚 Explore Subjects</h2><span>View all</span></div>
+ <div class="subject-list">
+  <div class="subject" onclick="navigate('arena')">
+   <div class="subject-icon">🏛️</div>
+   <div class="subject-info"><h3>History</h3><p>Ancient • Medieval • Modern</p></div>
+   <div class="subject-status active"><span class="dot" style="display:inline-block"></span> LIVE</div>
+  </div>
+  <div class="subject" onclick="navigate('arena')">
+   <div class="subject-icon">🌍</div>
+   <div class="subject-info"><h3>Geography</h3><p>India • World • Physical</p></div>
+   <div class="subject-status active"><span class="dot" style="display:inline-block"></span> LIVE</div>
+  </div>
+  <div class="subject" onclick="navigate('practice')">
+   <div class="subject-icon">⚖️</div>
+   <div class="subject-info"><h3>Indian Polity</h3><p>Constitution • Governance</p></div>
+   <div class="subject-status">Practice</div>
+  </div>
+  <div class="subject" onclick="navigate('practice')">
+   <div class="subject-icon">🔬</div>
+   <div class="subject-info"><h3>Science</h3><p>Physics • Chemistry • Biology</p></div>
+   <div class="subject-status">Practice</div>
+  </div>
+  <div class="subject" onclick="navigate('practice')">
+   <div class="subject-icon">🔢</div>
+   <div class="subject-info"><h3>Mathematics</h3><p>Arithmetic • Advanced Maths</p></div>
+   <div class="subject-status">Practice</div>
+  </div>
+ </div>
+
+ <div class="section-head"><h2>✨ Quick Access</h2></div>
+ <div class="quick-grid">
+  <div class="quick" onclick="navigate('progress')">
+   <div class="quick-icon">📊</div><h3>My Progress</h3><p>Track your learning journey</p>
+  </div>
+  <div class="quick" onclick="navigate('profile')">
+   <div class="quick-icon">👤</div><h3>My Profile</h3><p>Personal learning space</p>
+  </div>
+  <div class="quick" onclick="showToast('Bookmarks will be available in a future update.')">
+   <div class="quick-icon">🔖</div><h3>Bookmarks</h3><p>Save important questions</p>
+  </div>
+  <div class="quick" onclick="showToast('Daily Challenge will be available in a future update.')">
+   <div class="quick-icon">🎯</div><h3>Daily Challenge</h3><p>Build your daily streak</p>
+  </div>
+ </div>
+</section>
+
+<section id="arena" class="view">
+ <h2 class="page-title">⚔️ Live Arena</h2>
+ <p class="page-sub">Join competitions activated by the Arena Admin.</p>
+ <div class="empty">
+  <div class="empty-icon">🏟️</div>
+  <h3>Arena Preview</h3>
+  <p>Live tests will appear here when the Admin activates a competition. The LIVE indicators on this first design are visual previews.</p>
+ </div>
+</section>
+
+<section id="practice" class="view">
+ <h2 class="page-title">📚 Practice Zone</h2>
+ <p class="page-sub">Improve your knowledge with unlimited practice.</p>
+ <div class="subject-list">
+  <div class="subject"><div class="subject-icon">🏛️</div><div class="subject-info"><h3>History</h3><p>Practice by topic</p></div><span>→</span></div>
+  <div class="subject"><div class="subject-icon">🌍</div><div class="subject-info"><h3>Geography</h3><p>Practice by topic</p></div><span>→</span></div>
+  <div class="subject"><div class="subject-icon">⚖️</div><div class="subject-info"><h3>Indian Polity</h3><p>Practice by topic</p></div><span>→</span></div>
+  <div class="subject"><div class="subject-icon">🔬</div><div class="subject-info"><h3>Science</h3><p>Practice by topic</p></div><span>→</span></div>
+  <div class="subject"><div class="subject-icon">🔢</div><div class="subject-info"><h3>Mathematics</h3><p>Practice by topic</p></div><span>→</span></div>
+ </div>
+</section>
+
+<section id="progress" class="view">
+ <h2 class="page-title">📊 My Progress</h2>
+ <p class="page-sub">Your personal learning and performance dashboard.</p>
+ <div class="empty">
+  <div class="empty-icon">📈</div>
+  <h3>Your journey starts here</h3>
+  <p>Test scores, accuracy, streaks and topic-wise performance will appear here once the quiz system is connected.</p>
+ </div>
+</section>
+
+<section id="profile" class="view">
+ <h2 class="page-title">👤 My Profile</h2>
+ <p class="page-sub">Your personal account space.</p>
+ <div class="empty">
+  <div class="empty-icon">🎓</div>
+  <h3>Student Profile</h3>
+  <p>Account, preferences and achievements will be added in a later stage.</p>
+ </div>
+</section>
+</main>
+</div>
+
+<nav class="bottom-nav">
+ <button class="nav-btn active" data-view="home" onclick="navigate('home')"><span class="ico">⌂</span>Home</button>
+ <button class="nav-btn" data-view="arena" onclick="navigate('arena')"><span class="ico">⚔</span>Arena</button>
+ <button class="nav-btn" data-view="practice" onclick="navigate('practice')"><span class="ico">📚</span>Practice</button>
+ <button class="nav-btn" data-view="progress" onclick="navigate('progress')"><span class="ico">▥</span>Progress</button>
+ <button class="nav-btn" data-view="profile" onclick="navigate('profile')"><span class="ico">♙</span>Profile</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+function navigate(id){
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+ const target=document.getElementById(id);
+ if(target)target.classList.add('active');
+ document.querySelectorAll('.nav-btn').forEach(b=>{
+  b.classList.toggle('active',b.dataset.view===id);
+ });
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function showToast(msg){
+ const t=document.getElementById('toast');
+ t.textContent=msg;t.style.display='block';
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>t.style.display='none',2500);
+}
+</script>
+</body>
+</html>
