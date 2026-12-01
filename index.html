@@ -405,13 +405,10 @@ async function startWar(war){
    throw new Error("No questions found for this War ID.");
   }
 
-  const questions=data.questions.slice(0,war.questions);
-      throw new Error("No questions found for this War ID.");
-  }
+   const questions=data.questions.slice(0,war.questions);
 
-  const questions=data.questions.slice(0,war.questions);
-quizQuestions=questions;
-currentQuestionIndex=0;
+  quizQuestions=questions;
+  currentQuestionIndex=0;
   
   content.innerHTML=`
    <div class="empty">
