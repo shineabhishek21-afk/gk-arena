@@ -232,6 +232,8 @@ button{font:inherit;cursor:pointer}
 </section>
 
 <script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwiSictVzC1N_xpB8fjbnaXX32GpDLd0Kn7I-U12oA8LlMrG1BJ06U1Pg-s58sVwnI/exec";
+
 function renderArenaWars(){
  const container=document.getElementById('arenaWars');
  if(!container)return;
@@ -370,26 +372,60 @@ renderArenaWars();
 <div class="toast" id="toast"></div>
 <script>
  
-function startWar(war){
+async function startWar(war){
  const title=document.getElementById('quizWarName');
  const content=document.getElementById('quizContent');
 
  if(!title||!content)return;
 
+ if(!war.warId){
+  alert("This War has no War ID. Please check Admin.");
+  return;
+ }
+
  title.textContent=war.name||'Live War';
 
  content.innerHTML=`
   <div class="empty">
-   <div class="empty-icon">⚔️</div>
-   <h3>${'War Ready!'}</h3>
-   <p>Your ${war.questions||0} question battle is being prepared.</p>
-   <p style="margin-top:10px">Topic: ${war.topic||'General Knowledge'}</p>
-   <p style="margin-top:8px">Timer: ${war.timer||0} seconds</p>
-   <p style="margin-top:15px">Question data needs to be connected before the actual quiz can begin.</p>
-   <button onclick="navigate('arena')" style="margin-top:18px;padding:12px 20px;border:0;border-radius:12px;background:#1677ff;color:white;font-weight:bold">Back to Arena</button>
+   <div class="empty-icon">⏳</div>
+   <h3>Loading Questions...</h3>
+   <p>Connecting to GK ARENA database.</p>
   </div>`;
 
  navigate('quiz');
+
+ try{
+  const response=await fetch(API_URL+'?warId='+encodeURIComponent(war.warId));
+  const data=await response.json();
+
+  if(!data.success||!data.questions||data.questions.length===0){
+   throw new Error("No questions found for this War ID.");
+  }
+
+  const questions=data.questions.slice(0,war.questions);
+
+  content.innerHTML=`
+   <div class="empty">
+    <div class="empty-icon">⚔️</div>
+    <h3>Questions Connected!</h3>
+    <p style="margin-top:10px">War ID: ${war.warId}</p>
+    <p style="margin-top:8px">Topic: ${war.topic||'General Knowledge'}</p>
+    <p style="margin-top:8px">Questions loaded: ${questions.length}</p>
+    <p style="margin-top:8px">Database connection successful.</p>
+    <button onclick="navigate('arena')" style="margin-top:18px;padding:12px 20px;border:0;border-radius:12px;background:#1677ff;color:white;font-weight:bold">Back to Arena</button>
+   </div>`;
+
+  console.log("GK ARENA Questions Loaded:",questions);
+
+ }catch(error){
+  content.innerHTML=`
+   <div class="empty">
+    <div class="empty-icon">⚠️</div>
+    <h3>Connection Failed</h3>
+    <p>${error.message}</p>
+    <button onclick="navigate('arena')" style="margin-top:18px;padding:12px 20px;border:0;border-radius:12px;background:#1677ff;color:white;font-weight:bold">Back to Arena</button>
+   </div>`;
+ }
 }
   
 function navigate(id){
