@@ -728,7 +728,11 @@ function renderProgress(){
  const totalQuestions=history.reduce((sum,r)=>sum+Number(r.total||0),0);
  const averageAccuracy=totalQuestions>0
   ?Math.round((totalCorrect/totalQuestions)*100):0;
+const totalWrong=history.reduce((sum,r)=>sum+Number(r.wrong||0),0);
 
+const bestAccuracy=Math.max(...history.map(r=>Number(r.accuracy||0)));
+
+const totalAttempted=totalQuestions;
  container.innerHTML=`
   <h2 class="page-title">📊 My Progress</h2>
   <p class="page-sub">Your personal learning and performance dashboard.</p>
@@ -747,8 +751,25 @@ function renderProgress(){
     <p>Overall Accuracy</p>
    </div>
 
-  </div>
+   <div class="quick">
+    <div class="quick-icon">📝</div>
+    <h3>${totalAttempted}</h3>
+    <p>Questions Attempted</p>
+   </div>
 
+   <div class="quick">
+    <div class="quick-icon">✅</div>
+    <h3>${totalCorrect}</h3>
+    <p>Total Correct Answers</p>
+   </div>
+
+   <div class="quick">
+    <div class="quick-icon">🏆</div>
+    <h3>${bestAccuracy}%</h3>
+    <p>Best War Accuracy</p>
+   </div>
+
+  </div>
   <div class="section-head">
    <h2>📜 War History</h2>
    <span>${totalWars} Results</span>
