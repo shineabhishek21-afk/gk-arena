@@ -154,6 +154,7 @@ function activateWar(){
 }
 
 function saveDraft(){
+ const warId=document.getElementById("warId").value.trim();
  const name=document.getElementById("warName").value.trim();
  const subject=document.getElementById("subject").value;
  const topic=document.getElementById("topic").value.trim();
@@ -161,13 +162,14 @@ function saveDraft(){
  const timer=Number(document.getElementById("timer").value);
  const instructions=document.getElementById("instructions").value.trim();
 
- if(!name||!subject||!topic||!questions||questions<1||!timer||timer<1){
-  alert("Please complete the required fields before saving.");
+ if(!warId||!name||!subject||!topic||!questions||questions<1||!timer||timer<1){
+  alert("Please complete all required fields, including War ID.");
   return;
  }
 
  const war={
   id:Date.now(),
+  warId:warId,
   name:name,
   subject:subject,
   topic:topic,
@@ -182,7 +184,7 @@ function saveDraft(){
  wars.unshift(war);
  saveWars(wars);
  renderWars();
- alert("Draft saved in this browser.");
+ alert("Draft saved successfully.");
 }
 
 function renderWars(){
@@ -198,6 +200,7 @@ function renderWars(){
   <div class="war">
    <h3>${escapeHtml(w.name)}</h3>
    <div class="note">
+   War ID: ${escapeHtml(w.warId||'Not assigned')}<br>
    ${escapeHtml(w.subject)} • ${escapeHtml(w.topic)}<br>
    ${w.questions} questions • ${w.timer} seconds/question
    </div>
@@ -206,7 +209,6 @@ function renderWars(){
   </div>
  `).join("");
 }
-
 function escapeHtml(s){
  return String(s).replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
