@@ -555,11 +555,17 @@ function nextQuestion(){
 function showWarResults(){
  const content=document.getElementById('quizContent');
 
- const total=quizQuestions.length;
- const correct=quizScore;
- const wrong=total-correct;
- const accuracy=total>0?Math.round((correct/total)*100):0;
+const total=quizQuestions.length;
+const correct=quizScore;
+const wrong=total-correct;
+const accuracy=total>0?Math.round((correct/total)*100):0;
 
+quizTimeTaken=Math.floor((Date.now()-quizStartTime)/1000);
+
+const minutes=Math.floor(quizTimeTaken/60);
+const seconds=quizTimeTaken%60;
+
+const formattedTime=minutes+"m "+seconds+"s"; 
  content.innerHTML=`
   <div style="background:#111c2e;border:1px solid #26354c;border-radius:22px;padding:24px;text-align:center">
 
@@ -583,10 +589,14 @@ function showWarResults(){
      ${accuracy}% Accuracy
     </p>
 
-   </div>
+  </div>
 
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+<div style="background:#172238;border:1px solid #26354c;border-radius:16px;padding:16px;margin-bottom:20px">
+ <p style="color:#94a3b8;font-size:13px">⏱️ TOTAL TIME TAKEN</p>
+ <h2 style="color:#fbbf24;font-size:25px;margin-top:8px">${formattedTime}</h2>
+</div>
 
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
     <div style="background:#153c2a;border:1px solid #22c55e;border-radius:16px;padding:18px">
      <h2 style="color:#4ade80;font-size:28px">${correct}</h2>
      <p style="color:#cbd5e1">Correct</p>
@@ -651,10 +661,16 @@ async function startWar(war){
 
    const questions=data.questions.slice(0,war.questions);
 
-  quizQuestions=questions;
-  currentQuestionIndex=0;
-  
-  renderQuestion();
+quizQuestions=questions;
+currentQuestionIndex=0;
+
+quizScore=0;
+answerLocked=false;
+
+quizStartTime=Date.now();
+quizTimeTaken=0;
+
+renderQuestion();  
 
   console.log("GK ARENA Questions Loaded:",questions);  
  }catch(error){
