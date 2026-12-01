@@ -483,8 +483,9 @@ let quizTimeTaken=0;
 function selectAnswer(selected){
  if(answerLocked)return;
 
- answerLocked=true;
+ clearInterval(questionTimerInterval);
 
+ answerLocked=true;
  const q=quizQuestions[currentQuestionIndex];
  const correct=String(q.correctAnswer).trim().toUpperCase();
  const chosen=String(selected).trim().toUpperCase();
