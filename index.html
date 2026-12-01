@@ -218,15 +218,82 @@ button{font:inherit;cursor:pointer}
  </div>
 </section>
 
+
 <section id="arena" class="view">
  <h2 class="page-title">⚔️ Live Arena</h2>
- <p class="page-sub">Join competitions activated by the Arena Admin.</p>
- <div class="empty">
-  <div class="empty-icon">🏟️</div>
-  <h3>Arena Preview</h3>
-  <p>Live tests will appear here when the Admin activates a competition. The LIVE indicators on this first design are visual previews.</p>
+ <p class="page-sub">Join active competitions and test your knowledge.</p>
+
+ <div id="arenaWars">
+  <div class="empty">
+   <div class="empty-icon">⏳</div>
+   <h3>Loading Arena...</h3>
+  </div>
  </div>
 </section>
+
+<script>
+function renderArenaWars(){
+ const container=document.getElementById('arenaWars');
+ if(!container)return;
+
+ let wars=[];
+ try{
+  wars=JSON.parse(localStorage.getItem('gkArenaWars')||'[]');
+ }catch(e){
+  wars=[];
+ }
+
+ const activeWars=wars.filter(w=>w.status==='ACTIVE');
+
+ if(!activeWars.length){
+  container.innerHTML=`
+   <div class="empty">
+    <div class="empty-icon">🏟️</div>
+    <h3>No Active Wars</h3>
+    <p>Active competitions will appear here when the Admin activates a War.</p>
+   </div>`;
+  return;
+ }
+
+ container.innerHTML='';
+
+ activeWars.forEach(war=>{
+  const card=document.createElement('div');
+  card.className='feature live-card';
+  card.style.marginBottom='14px';
+
+  const content=document.createElement('div');
+
+  const pill=document.createElement('div');
+  pill.className='live-pill';
+  pill.innerHTML='<span class="dot"></span> LIVE WAR';
+
+  const title=document.createElement('h3');
+  title.textContent=war.name||'Untitled War';
+  title.style.margin='14px 0 8px';
+
+  const details=document.createElement('p');
+  details.style.lineHeight='1.8';
+  details.textContent=
+   'Subject: '+(war.subject||'')+
+   ' | Topic: '+(war.topic||'')+
+   ' | Questions: '+(war.questions||0)+
+   ' | Timer: '+(war.timer||0)+' sec';
+
+  const instructions=document.createElement('p');
+  instructions.style.marginTop='10px';
+  instructions.style.color='#b4c5d8';
+  instructions.textContent=war.instructions||'Ready to compete?';
+
+  content.append(pill,title,details,instructions);
+  card.append(content);
+  container.append(card);
+ });
+}
+
+renderArenaWars();
+</script>
+  
 
 <section id="practice" class="view">
  <h2 class="page-title">📚 Practice Zone</h2>
