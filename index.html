@@ -705,14 +705,97 @@ renderQuestion();
    </div>`;
  }
 }
-  
+function renderProgress(){
+
+ const container=document.getElementById('progress');
+ if(!container)return;
+
+ let history=[];
+
+ try{
+  history=JSON.parse(localStorage.getItem('gkArenaResults')||'[]');
+ }catch(e){
+  history=[];
+ }
+
+ const totalWars=history.length;
+
+ if(totalWars===0){
+  return;
+ }
+
+ const totalCorrect=history.reduce((sum,r)=>sum+Number(r.score||0),0);
+ const totalQuestions=history.reduce((sum,r)=>sum+Number(r.total||0),0);
+ const averageAccuracy=totalQuestions>0
+  ?Math.round((totalCorrect/totalQuestions)*100):0;
+
+ container.innerHTML=`
+  <h2 class="page-title">📊 My Progress</h2>
+  <p class="page-sub">Your personal learning and performance dashboard.</p>
+
+  <div class="quick-grid" style="margin-bottom:20px">
+
+   <div class="quick">
+    <div class="quick-icon">⚔️</div>
+    <h3>${totalWars}</h3>
+    <p>Wars Completed</p>
+   </div>
+
+   <div class="quick">
+    <div class="quick-icon">🎯</div>
+    <h3>${averageAccuracy}%</h3>
+    <p>Overall Accuracy</p>
+   </div>
+
+  </div>
+
+  <div class="section-head">
+   <h2>📜 War History</h2>
+   <span>${totalWars} Results</span>
+  </div>
+
+  <div class="subject-list">
+
+   ${[...history].reverse().map(r=>`
+    <div class="quick">
+
+     <h3>${r.warName||'Completed War'}</h3>
+
+     <p style="margin-top:10px">
+      Score: ${r.score}/${r.total}
+     </p>
+
+     <p>Accuracy: ${r.accuracy}%</p>
+
+     <p>Correct: ${r.score} | Wrong: ${r.wrong}</p>
+
+     <p>Time: ${r.formattedTime||'--'}</p>
+
+     <p style="margin-top:8px;color:#94a3b8">
+      ${r.completedAt||''}
+     </p>
+
+    </div>
+   `).join('')}
+
+  </div>
+ `;
+}  
 function navigate(id){
+
+ if(id==='progress'){
+  renderProgress();
+ }
+
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+
  const target=document.getElementById(id);
  if(target)target.classList.add('active');
+
  document.querySelectorAll('.nav-btn').forEach(b=>{
   b.classList.toggle('active',b.dataset.view===id);
  });
+
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function showToast(msg){
