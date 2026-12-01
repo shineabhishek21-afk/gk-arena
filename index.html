@@ -125,6 +125,26 @@ button{font:inherit;cursor:pointer}
  padding:12px 16px;font-size:13px;display:none;z-index:10;
  max-width:90%;text-align:center;
 }
+.answer-option{
+ width:100%;
+ text-align:left;
+ padding:16px;
+ background:#172238;
+ border:1px solid #26354c;
+ border-radius:16px;
+ color:#f1f5f9;
+ font-size:15px;
+ line-height:1.6;
+ transition:background .2s,border .2s,transform .15s;
+}
+.answer-option:active{
+ transform:scale(.98);
+ background:#233451;
+}
+.answer-option strong{
+ color:#60a5fa;
+ margin-right:8px;
+}  
 @media(max-width:380px){
  .app{padding-left:12px;padding-right:12px}
  .welcome h2{font-size:21px}
@@ -452,19 +472,9 @@ async function startWar(war){
   quizQuestions=questions;
   currentQuestionIndex=0;
   
-  content.innerHTML=`
-   <div class="empty">
-    <div class="empty-icon">⚔️</div>
-    <h3>Questions Connected!</h3>
-    <p style="margin-top:10px">War ID: ${war.warId}</p>
-    <p style="margin-top:8px">Topic: ${war.topic||'General Knowledge'}</p>
-    <p style="margin-top:8px">Questions loaded: ${questions.length}</p>
-    <p style="margin-top:8px">Database connection successful.</p>
-    <button onclick="navigate('arena')" style="margin-top:18px;padding:12px 20px;border:0;border-radius:12px;background:#1677ff;color:white;font-weight:bold">Back to Arena</button>
-   </div>`;
+  renderQuestion();
 
-  console.log("GK ARENA Questions Loaded:",questions);
-
+  console.log("GK ARENA Questions Loaded:",questions);  
  }catch(error){
   content.innerHTML=`
    <div class="empty">
