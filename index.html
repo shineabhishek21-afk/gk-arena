@@ -285,9 +285,26 @@ function renderArenaWars(){
   instructions.style.color='#b4c5d8';
   instructions.textContent=war.instructions||'Ready to compete?';
 
-  content.append(pill,title,details,instructions);
-  card.append(content);
-  container.append(card);
+ const startBtn=document.createElement('button');
+startBtn.textContent='⚔️ Start War';
+startBtn.style.marginTop='14px';
+startBtn.style.width='100%';
+startBtn.style.padding='14px';
+startBtn.style.border='none';
+startBtn.style.borderRadius='12px';
+startBtn.style.background='linear-gradient(135deg,#00c853,#00e676)';
+startBtn.style.color='#000';
+startBtn.style.fontWeight='bold';
+startBtn.style.fontSize='16px';
+startBtn.style.cursor='pointer';
+
+startBtn.onclick=function(){
+ showToast('War starting soon!');
+};
+
+content.append(pill,title,details,instructions,startBtn);
+card.append(content);
+container.append(card); 
  });
 }
 
