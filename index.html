@@ -491,6 +491,7 @@ function selectAnswer(selected){
  const chosen=String(selected).trim().toUpperCase();
 
  const isCorrect=chosen===correct;
+ const isTimeout=chosen==="TIMEOUT";
 
  if(isCorrect){
   quizScore++;
@@ -523,7 +524,7 @@ function selectAnswer(selected){
   <div style="margin-top:18px;padding:18px;border-radius:16px;background:${isCorrect?'#153c2a':'#3b1c25'};border:1px solid ${isCorrect?'#22c55e':'#ef4444'}">
 
    <h3 style="color:${isCorrect?'#4ade80':'#f87171'}">
-    ${isCorrect?'✅ Correct Answer!':'❌ Incorrect Answer'}
+   ${isTimeout?'⏰ Time\'s Up!':(isCorrect?'✅ Correct Answer!':'❌ Incorrect Answer')} 
    </h3>
 
    <p style="margin-top:10px;color:#f1f5f9">
