@@ -504,9 +504,9 @@ function selectAnswer(selected){
   button.style.opacity='0.75';
  });
 
- const selectedButton=document.querySelector(
+const selectedButton=isTimeout?null:document.querySelector(
   '.answer-option[onclick="selectAnswer(\''+selected+'\')"]'
- );
+); 
 
  if(selectedButton){
   selectedButton.style.border=isCorrect
