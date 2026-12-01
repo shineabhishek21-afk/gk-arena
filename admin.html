@@ -111,7 +111,9 @@ function saveWars(wars){
  localStorage.setItem("gkArenaWars",JSON.stringify(wars));
 }
 
+
 function activateWar(){
+ const warId=document.getElementById("warId").value.trim();
  const name=document.getElementById("warName").value.trim();
  const subject=document.getElementById("subject").value;
  const topic=document.getElementById("topic").value.trim();
@@ -119,13 +121,14 @@ function activateWar(){
  const timer=Number(document.getElementById("timer").value);
  const instructions=document.getElementById("instructions").value.trim();
 
- if(!name||!subject||!topic||!questions||questions<1||!timer||timer<1){
-  alert("Please complete War name, subject, topic, question count and timer.");
+ if(!warId||!name||!subject||!topic||!questions||questions<1||!timer||timer<1){
+  alert("Please complete all required fields, including War ID.");
   return;
  }
 
  const war={
   id:Date.now(),
+  warId:warId,
   name:name,
   subject:subject,
   topic:topic,
@@ -140,7 +143,7 @@ function activateWar(){
  wars.unshift(war);
  saveWars(wars);
  renderWars();
- alert("War saved and activated in this prototype.");
+ alert("War saved and activated successfully.");
 
  document.getElementById("warName").value="";
  document.getElementById("subject").value="";
