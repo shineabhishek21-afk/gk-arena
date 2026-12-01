@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GK ARENA | War Control</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#0b1220;color:#eaf0f8;
+  font-family:Arial,Helvetica,sans-serif;padding:20px
+}
+.container{max-width:650px;margin:auto}
+header{display:flex;align-items:center;gap:12px;margin-bottom:25px}
+.logo{background:#f5c542;color:#102033;border-radius:14px;padding:12px;font-size:25px}
+h1{font-size:23px;margin:0}
+.sub{color:#91a4bd;font-size:13px;margin-top:5px}
+.card{background:#152238;border:1px solid #263750;border-radius:18px;padding:20px;margin-bottom:18px}
+h2{font-size:17px;margin:0 0 18px}
+label{display:block;font-size:14px;margin:15px 0 7px;color:#b8c7db}
+input,select,textarea{
+  width:100%;padding:13px;border-radius:11px;
+  border:1px solid #354963;background:#0d1829;color:white;font-size:15px
+}
+button{
+  border:0;border-radius:12px;padding:14px;width:100%;
+  font-weight:bold;font-size:15px;margin-top:12px;cursor:pointer
+}
+.primary{background:#22c55e;color:#071b11}
+.secondary{background:#263750;color:#eaf0f8}
+.status{background:#0d1829;border-radius:12px;padding:15px;margin-top:15px}
+.green{color:#22c55e}
+.note{font-size:12px;color:#92a5bf;line-height:1.6}
+.war{border:1px solid #354963;padding:14px;border-radius:14px;margin-top:12px}
+.war h3{margin:0 0 8px}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div class="logo">🏆</div>
+<div>
+<h1>GK ARENA</h1>
+<div class="sub">Admin War Control</div>
+</div>
+</header>
+
+<div class="card">
+<h2>⚔️ Create a War</h2>
+
+<label>War Name</label>
+<input id="warName" placeholder="Enter War name">
+
+<label>Subject</label>
+<select id="subject">
+<option value="">Select subject</option>
+<option>History</option>
+<option>Geography</option>
+<option>Indian Polity</option>
+<option>Science</option>
+<option>Mathematics</option>
+<option>Economics</option>
+<option>Current Affairs</option>
+<option>General Knowledge</option>
+</select>
+
+<label>Topic</label>
+<input id="topic" placeholder="Enter topic">
+
+<label>Number of Questions</label>
+<input id="questions" type="number" min="1" placeholder="Example: 25">
+
+<label>Time per Question (seconds)</label>
+<input id="timer" type="number" min="1" value="50">
+
+<label>War Instructions (optional)</label>
+<textarea id="instructions" rows="3" placeholder="Rules or instructions for participants"></textarea>
+
+<button class="primary" onclick="activateWar()">⚔️ Activate War</button>
+<button class="secondary" onclick="saveDraft()">Save Draft</button>
+</div>
+
+<div class="card">
+<h2>📋 War Status</h2>
+<div id="wars">
+<div class="status note">No Wars created in this panel yet.</div>
+</div>
+</div>
+
+<div class="card">
+<h2>🔐 Admin Notice</h2>
+<p class="note">
+This is an initial visual and local prototype. Wars created here are stored
+in this browser only. Participants on other devices cannot see these Wars yet.
+Shared database, question selection, scoring and official rankings will be
+connected in later development.
+</p>
+</div>
+</div>
+
+<script>
+function getWars(){
+ try{return JSON.parse(localStorage.getItem("gkArenaWars")||"[]")}
+ catch(e){return []}
+}
+
+function saveWars(wars){
+ localStorage.setItem("gkArenaWars",JSON.stringify(wars));
+}
+
+function activateWar(){
+ const name=document.getElementById("warName").value.trim();
+ const subject=document.getElementById("subject").value;
+ const topic=document.getElementById("topic").value.trim();
+ const questions=Number(document.getElementById("questions").value);
+ const timer=Number(document.getElementById("timer").value);
+ const instructions=document.getElementById("instructions").value.trim();
+
+ if(!name||!subject||!topic||!questions||questions<1||!timer||timer<1){
+  alert("Please complete War name, subject, topic, question count and timer.");
+  return;
+ }
+
+ const war={
+  id:Date.now(),
+  name:name,
+  subject:subject,
+  topic:topic,
+  questions:questions,
+  timer:timer,
+  instructions:instructions,
+  status:"ACTIVE",
+  createdAt:new Date().toISOString()
+ };
+
+ const wars=getWars();
+ wars.unshift(war);
+ saveWars(wars);
+ renderWars();
+ alert("War saved and activated in this prototype.");
+
+ document.getElementById("warName").value="";
+ document.getElementById("subject").value="";
+ document.getElementById("topic").value="";
+ document.getElementById("questions").value="";
+ document.getElementById("timer").value="50";
+ document.getElementById("instructions").value="";
+}
+
+function saveDraft(){
+ const name=document.getElementById("warName").value.trim();
+ const subject=document.getElementById("subject").value;
+ const topic=document.getElementById("topic").value.trim();
+ const questions=Number(document.getElementById("questions").value);
+ const timer=Number(document.getElementById("timer").value);
+ const instructions=document.getElementById("instructions").value.trim();
+
+ if(!name||!subject||!topic||!questions||questions<1||!timer||timer<1){
+  alert("Please complete the required fields before saving.");
+  return;
+ }
+
+ const war={
+  id:Date.now(),
+  name:name,
+  subject:subject,
+  topic:topic,
+  questions:questions,
+  timer:timer,
+  instructions:instructions,
+  status:"DRAFT",
+  createdAt:new Date().toISOString()
+ };
+
+ const wars=getWars();
+ wars.unshift(war);
+ saveWars(wars);
+ renderWars();
+ alert("Draft saved in this browser.");
+}
+
+function renderWars(){
+ const wars=getWars();
+ const container=document.getElementById("wars");
+
+ if(!wars.length){
+  container.innerHTML='<div class="status note">No Wars created in this panel yet.</div>';
+  return;
+ }
+
+ container.innerHTML=wars.map(w=>`
+  <div class="war">
+   <h3>${escapeHtml(w.name)}</h3>
+   <div class="note">
+   ${escapeHtml(w.subject)} • ${escapeHtml(w.topic)}<br>
+   ${w.questions} questions • ${w.timer} seconds/question
+   </div>
+   <p class="green"><b>${escapeHtml(w.status)}</b></p>
+   ${w.instructions?'<div class="note">'+escapeHtml(w.instructions)+'</div>':''}
+  </div>
+ `).join("");
+}
+
+function escapeHtml(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+renderWars();
+</script>
+</body>
+</html>
