@@ -507,9 +507,76 @@ function nextQuestion(){
  if(currentQuestionIndex<quizQuestions.length){
   renderQuestion();
  }else{
-  alert("War completed!");
+  showWarResults();
  }
-}  
+}
+
+function showWarResults(){
+ const content=document.getElementById('quizContent');
+
+ const total=quizQuestions.length;
+ const correct=quizScore;
+ const wrong=total-correct;
+ const accuracy=total>0?Math.round((correct/total)*100):0;
+
+ content.innerHTML=`
+  <div style="background:#111c2e;border:1px solid #26354c;border-radius:22px;padding:24px;text-align:center">
+
+   <div style="font-size:55px;margin-bottom:12px">🏆</div>
+
+   <h2 style="font-size:26px;margin-bottom:8px">War Completed!</h2>
+
+   <p style="color:#94a3b8;margin-bottom:24px">
+    Great job completing the Arena War.
+   </p>
+
+   <div style="background:#172238;border-radius:18px;padding:22px;margin-bottom:20px">
+
+    <p style="color:#94a3b8;font-size:14px">YOUR FINAL SCORE</p>
+
+    <h1 style="font-size:42px;color:#60a5fa;margin:10px 0">
+     ${correct} / ${total}
+    </h1>
+
+    <p style="font-size:17px;color:#e2e8f0">
+     ${accuracy}% Accuracy
+    </p>
+
+   </div>
+
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+
+    <div style="background:#153c2a;border:1px solid #22c55e;border-radius:16px;padding:18px">
+     <h2 style="color:#4ade80;font-size:28px">${correct}</h2>
+     <p style="color:#cbd5e1">Correct</p>
+    </div>
+
+    <div style="background:#3b1c25;border:1px solid #ef4444;border-radius:16px;padding:18px">
+     <h2 style="color:#f87171;font-size:28px">${wrong}</h2>
+     <p style="color:#cbd5e1">Wrong</p>
+    </div>
+
+   </div>
+
+   <button onclick="retryWar()" style="width:100%;padding:15px;border:0;border-radius:14px;background:#60a5fa;color:#0b1220;font-weight:bold;font-size:16px;margin-bottom:12px">
+    ↻ Retry War
+   </button>
+
+   <button onclick="navigate('arena')" style="width:100%;padding:15px;border:1px solid #26354c;border-radius:14px;background:#172238;color:#f1f5f9;font-weight:bold;font-size:16px">
+    ← Back to Arena
+   </button>
+
+  </div>
+ `;
+}
+
+function retryWar(){
+ quizScore=0;
+ currentQuestionIndex=0;
+ answerLocked=false;
+
+ renderQuestion();
+}
 async function startWar(war){
  const title=document.getElementById('quizWarName');
  const content=document.getElementById('quizContent');
