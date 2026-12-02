@@ -143,7 +143,8 @@ async function loadAdminWars() {
       return;
     }
 
-    renderDatabaseWars(result.wars);
+ renderDatabaseWars(result.wars);
+populateWarSelector(result.wars);  
 
   } catch (error) {
     container.innerHTML =
@@ -171,6 +172,44 @@ function renderDatabaseWars(wars) {
       <p class="green"><b>${escapeHtml(w.status)}</b></p>
     </div>
   `).join("");
+}
+
+let databaseWars = [];
+
+function populateWarSelector(wars) {
+  databaseWars = wars || [];
+
+  const select = document.getElementById("warSelect");
+
+  select.innerHTML = '<option value="">Select a War</option>';
+
+  databaseWars.forEach(w => {
+    const option = document.createElement("option");
+    option.value = w.warId;
+    option.textContent = w.warId + " - " + w.warName;
+    select.appendChild(option);
+  });
+
+  select.onchange = showSelectedWar;
+}
+
+function showSelectedWar() {
+  const warId = document.getElementById("warSelect").value;
+  const war = databaseWars.find(w => w.warId === warId);
+
+  if (!war) return;
+
+  document.getElementById("warName").value = war.warName || "";
+  document.getElementById("timer").value = war.timer || 30;
+  document.getElementById("instructions").value =
+    war.instructions || "";
+
+  document.getElementById("selectedWarInfo").innerHTML =
+    "War ID: " + escapeHtml(war.warId) +
+    "<br>Subject: " + escapeHtml(war.subject) +
+    "<br>Topic: " + escapeHtml(war.topic) +
+    "<br>Questions: " + escapeHtml(war.totalQuestions) +
+    "<br>Status: " + escapeHtml(war.status);
 }
 
 async function loginAdmin() {
