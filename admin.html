@@ -36,7 +36,23 @@ button{
 </style>
 </head>
 <body>
-<div class="container">
+ 
+<div class="container" id="loginPanel">
+  <div class="card">
+    <h2>🔐 Admin Login</h2>
+
+    <label>Admin Email</label>
+    <input type="email" id="adminEmail" placeholder="Enter admin email">
+
+    <label>Admin Password</label>
+    <input type="password" id="adminPassword" placeholder="Enter admin password">
+
+    <button class="primary" onclick="loginAdmin()">Login</button>
+
+    <p class="note" id="loginMessage"></p>
+  </div>
+</div>
+ <div class="container" id="adminPanel" style="display:none">
 <header>
 <div class="logo">🏆</div>
 <div>
@@ -102,6 +118,55 @@ connected in later development.
 </div>
 
 <script>
+
+const API_URL = "https://script.google.com/macros/s/AKfycbwiSictVzC1N_xpB8fjbnaXX32GpDLd0Kn7I-U12oA8LlMrG1BJ06U1Pg-s58sVwnI/exec";
+
+async function loginAdmin() {
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+  const message = document.getElementById("loginMessage");
+
+  if (!email || !password) {
+    message.textContent = "Please enter email and password.";
+    return;
+  }
+
+  message.textContent = "Logging in...";
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        action: "adminLogin",
+        email: email,
+        password: password
+      })
+    });
+
+    const result = await response.json();
+
+    if (!result.success || !result.token) {
+      message.textContent = result.message || "Login failed.";
+      return;
+    }
+
+    sessionStorage.setItem("gkAdminToken", result.token);
+
+    document.getElementById("loginPanel").style.display = "none";
+    document.getElementById("adminPanel").style.display = "block";
+
+    document.getElementById("adminPassword").value = "";
+
+    alert("Admin login successful!");
+
+  } catch (error) {
+    message.textContent = "Connection error. Please try again.";
+  }
+}
+  
 function getWars(){
  try{return JSON.parse(localStorage.getItem("gkArenaWars")||"[]")}
  catch(e){return []}
