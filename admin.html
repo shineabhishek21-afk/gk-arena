@@ -208,6 +208,13 @@ function renderDatabaseWars(wars) {
           Approve War
         </button>
       `;
+    } else if (w.status === "APPROVED") {
+      actionButton = `
+        <button class="primary"
+          onclick="changeWarStatus('${escapeHtml(w.warId)}', 'LIVE')">
+          Start War
+        </button>
+      `;
     }
 
     return `
