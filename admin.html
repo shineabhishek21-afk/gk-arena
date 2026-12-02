@@ -224,6 +224,10 @@ function renderDatabaseWars(wars) {
       onclick="changeWarStatus('${warId}', 'PAUSED')">
       Pause War
     </button>
+    <button class="danger"
+      onclick="changeWarStatus('${warId}', 'ENDED')">
+      End War
+    </button>
   `;
 }
   else if (status === "PAUSED") {
