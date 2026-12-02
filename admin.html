@@ -211,14 +211,21 @@ function renderDatabaseWars(wars) {
           Approve War
         </button>
       `;
-    } else if (status === "APPROVED") {
-      actionButton = `
-        <button class="primary"
-          onclick="changeWarStatus('${warId}', 'LIVE')">
-          Start War
-        </button>
-      `;
-    }
+} else if (status === "APPROVED") {
+  actionButton = `
+    <button class="primary"
+      onclick="changeWarStatus('${warId}', 'LIVE')">
+      Start War
+    </button>
+  `;
+} else if (status === "LIVE") {
+  actionButton = `
+    <button class="primary"
+      onclick="changeWarStatus('${warId}', 'PAUSED')">
+      Pause War
+    </button>
+  `;
+}
 
     return `
       <div class="war">
