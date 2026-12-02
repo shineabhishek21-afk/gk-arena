@@ -855,6 +855,16 @@ function navigate(id){
 
  window.scrollTo({top:0,behavior:'smooth'});
 }
+function showStudentForm(type){
+
+ document.getElementById('studentLoginForm').style.display =
+  type === 'login' ? 'block' : 'none';
+
+ document.getElementById('studentRegisterForm').style.display =
+  type === 'register' ? 'block' : 'none';
+
+ document.getElementById('studentAccountMessage').textContent = '';
+}  
 function showToast(msg){
  const t=document.getElementById('toast');
  t.textContent=msg;t.style.display='block';
