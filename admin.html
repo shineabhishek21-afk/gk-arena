@@ -199,19 +199,22 @@ function renderDatabaseWars(wars) {
   }
 
   container.innerHTML = wars.map(w => {
+    const status = String(w.status || "").trim().toUpperCase();
+    const warId = escapeHtml(w.warId);
+
     let actionButton = "";
 
-    if (w.status === "DRAFT") {
+    if (status === "DRAFT") {
       actionButton = `
         <button class="primary"
-          onclick="changeWarStatus('${escapeHtml(w.warId)}', 'APPROVED')">
+          onclick="changeWarStatus('${warId}', 'APPROVED')">
           Approve War
         </button>
       `;
-    } else if (w.status === "APPROVED") {
+    } else if (status === "APPROVED") {
       actionButton = `
         <button class="primary"
-          onclick="changeWarStatus('${escapeHtml(w.warId)}', 'LIVE')">
+          onclick="changeWarStatus('${warId}', 'LIVE')">
           Start War
         </button>
       `;
@@ -221,16 +224,19 @@ function renderDatabaseWars(wars) {
       <div class="war">
         <h3>${escapeHtml(w.warName)}</h3>
         <div class="note">
-          War ID: ${escapeHtml(w.warId)}<br>
+          War ID: ${warId}<br>
           ${escapeHtml(w.subject)} • ${escapeHtml(w.topic)}<br>
-          ${w.totalQuestions} questions • ${w.timer} seconds/question
+          ${escapeHtml(w.totalQuestions)} questions •
+          ${escapeHtml(w.timer)} seconds/question
         </div>
-        <p class="green"><b>${escapeHtml(w.status)}</b></p>
+        <p class="green"><b>${escapeHtml(status)}</b></p>
         ${actionButton}
       </div>
     `;
   }).join("");
 }
+
+
 
 async function changeWarStatus(warId, newStatus) {
   try {
