@@ -198,18 +198,56 @@ function renderDatabaseWars(wars) {
     return;
   }
 
-  container.innerHTML = wars.map(w => `
-    <div class="war">
-      <h3>${escapeHtml(w.warName)}</h3>
-      <div class="note">
-        War ID: ${escapeHtml(w.warId)}<br>
-        ${escapeHtml(w.subject)} • ${escapeHtml(w.topic)}<br>
-        ${w.totalQuestions} questions • ${w.timer} seconds/question
+  container.innerHTML = wars.map(w => {
+    let actionButton = "";
+
+    if (w.status === "DRAFT") {
+      actionButton = `
+        <button class="primary"
+          onclick="changeWarStatus('${escapeHtml(w.warId)}', 'APPROVED')">
+          Approve War
+        </button>
+      `;
+    }
+
+    return `
+      <div class="war">
+        <h3>${escapeHtml(w.warName)}</h3>
+        <div class="note">
+          War ID: ${escapeHtml(w.warId)}<br>
+          ${escapeHtml(w.subject)} • ${escapeHtml(w.topic)}<br>
+          ${w.totalQuestions} questions • ${w.timer} seconds/question
+        </div>
+        <p class="green"><b>${escapeHtml(w.status)}</b></p>
+        ${actionButton}
       </div>
-      <p class="green"><b>${escapeHtml(w.status)}</b></p>
-    </div>
-  `).join("");
+    `;
+  }).join("");
 }
+
+async function changeWarStatus(warId, newStatus) {
+  try {
+    const result = await adminApi("setAdminWarStatus", {
+      warId: warId,
+      newStatus: newStatus
+    });
+
+    if (!result.success) {
+      alert(result.message || "Unable to update War status.");
+      return;
+    }
+
+    await loadAdminWars();
+
+    document.getElementById("selectedWarInfo").textContent =
+      "War " + warId + " approved successfully.";
+
+  } catch (error) {
+    alert("Connection failed. Please try again.");
+  }
+}
+
+
 
 let databaseWars = [];
 
