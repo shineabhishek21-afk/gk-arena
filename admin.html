@@ -121,6 +121,67 @@ connected in later development.
 
 const API_URL = "https://script.google.com/macros/s/AKfycbwiSictVzC1N_xpB8fjbnaXX32GpDLd0Kn7I-U12oA8LlMrG1BJ06U1Pg-s58sVwnI/exec";
 
+async function adminApi(action, data = {}) {
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8"
+    },
+    body: JSON.stringify({
+      action: action,
+      token: sessionStorage.getItem("gkAdminToken"),
+      ...data
+    })
+  });
+
+  return await response.json();
+}
+
+async function loadAdminWars() {
+  const container = document.getElementById("wars");
+  container.innerHTML = '<div class="status note">Loading Wars from database...</div>';
+
+  try {
+    const result = await adminApi("getAdminWars");
+
+    if (!result.success) {
+      container.innerHTML =
+        '<div class="status note">' +
+        escapeHtml(result.message || "Unable to load Wars.") +
+        '</div>';
+      return;
+    }
+
+    renderDatabaseWars(result.wars);
+
+  } catch (error) {
+    container.innerHTML =
+      '<div class="status note">Database connection failed. Please try again.</div>';
+  }
+}
+
+function renderDatabaseWars(wars) {
+  const container = document.getElementById("wars");
+
+  if (!wars || wars.length === 0) {
+    container.innerHTML =
+      '<div class="status note">No Wars found in the database.</div>';
+    return;
+  }
+
+  container.innerHTML = wars.map(w => `
+    <div class="war">
+      <h3>${escapeHtml(w.warName)}</h3>
+      <div class="note">
+        War ID: ${escapeHtml(w.warId)}<br>
+        ${escapeHtml(w.subject)} • ${escapeHtml(w.topic)}<br>
+        ${w.totalQuestions} questions • ${w.timer} seconds/question
+      </div>
+      <p class="green"><b>${escapeHtml(w.status)}</b></p>
+    </div>
+  `).join("");
+}
+
 async function loginAdmin() {
   const email = document.getElementById("adminEmail").value.trim();
   const password = document.getElementById("adminPassword").value;
@@ -157,7 +218,7 @@ async function loginAdmin() {
 
     document.getElementById("loginPanel").style.display = "none";
     document.getElementById("adminPanel").style.display = "block";
-
+    await loadAdminWars();
     document.getElementById("adminPassword").value = "";
 
     alert("Admin login successful!");
