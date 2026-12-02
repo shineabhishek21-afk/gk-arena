@@ -416,120 +416,14 @@ async function loginAdmin() {
   }
 }
   
-function getWars(){
- try{return JSON.parse(localStorage.getItem("gkArenaWars")||"[]")}
- catch(e){return []}
-}
 
-function saveWars(wars){
- localStorage.setItem("gkArenaWars",JSON.stringify(wars));
-}
-
-
-function activateWar(){
- const warId=document.getElementById("warId").value.trim();
- const name=document.getElementById("warName").value.trim();
- const subject=document.getElementById("subject").value;
- const topic=document.getElementById("topic").value.trim();
- const questions=Number(document.getElementById("questions").value);
- const timer=Number(document.getElementById("timer").value);
- const instructions=document.getElementById("instructions").value.trim();
-
- if(!warId||!name||!subject||!topic||!questions||questions<1||!timer||timer<1){
-  alert("Please complete all required fields, including War ID.");
-  return;
- }
-
- const war={
-  id:Date.now(),
-  warId:warId,
-  name:name,
-  subject:subject,
-  topic:topic,
-  questions:questions,
-  timer:timer,
-  instructions:instructions,
-  status:"ACTIVE",
-  createdAt:new Date().toISOString()
- };
-
- const wars=getWars();
- wars.unshift(war);
- saveWars(wars);
- renderWars();
- alert("War saved and activated successfully.");
-
- document.getElementById("warName").value="";
- document.getElementById("subject").value="";
- document.getElementById("topic").value="";
- document.getElementById("questions").value="";
- document.getElementById("timer").value="50";
- document.getElementById("instructions").value="";
-}
-
-function saveDraft(){
- const warId=document.getElementById("warId").value.trim();
- const name=document.getElementById("warName").value.trim();
- const subject=document.getElementById("subject").value;
- const topic=document.getElementById("topic").value.trim();
- const questions=Number(document.getElementById("questions").value);
- const timer=Number(document.getElementById("timer").value);
- const instructions=document.getElementById("instructions").value.trim();
-
- if(!warId||!name||!subject||!topic||!questions||questions<1||!timer||timer<1){
-  alert("Please complete all required fields, including War ID.");
-  return;
- }
-
- const war={
-  id:Date.now(),
-  warId:warId,
-  name:name,
-  subject:subject,
-  topic:topic,
-  questions:questions,
-  timer:timer,
-  instructions:instructions,
-  status:"DRAFT",
-  createdAt:new Date().toISOString()
- };
-
- const wars=getWars();
- wars.unshift(war);
- saveWars(wars);
- renderWars();
- alert("Draft saved successfully.");
-}
-
-function renderWars(){
- const wars=getWars();
- const container=document.getElementById("wars");
-
- if(!wars.length){
-  container.innerHTML='<div class="status note">No Wars created in this panel yet.</div>';
-  return;
- }
-
- container.innerHTML=wars.map(w=>`
-  <div class="war">
-   <h3>${escapeHtml(w.name)}</h3>
-   <div class="note">
-   War ID: ${escapeHtml(w.warId||'Not assigned')}<br>
-   ${escapeHtml(w.subject)} • ${escapeHtml(w.topic)}<br>
-   ${w.questions} questions • ${w.timer} seconds/question
-   </div>
-   <p class="green"><b>${escapeHtml(w.status)}</b></p>
-   ${w.instructions?'<div class="note">'+escapeHtml(w.instructions)+'</div>':''}
-  </div>
- `).join("");
-}
 function escapeHtml(s){
  return String(s).replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
 
-renderWars();
+
 </script>
 </body>
 </html>
