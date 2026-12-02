@@ -128,29 +128,66 @@ async function adminApi(action, data = {}) {
   return await response.json();
 }
 
+
 async function loadAdminWars() {
   const container = document.getElementById("wars");
-  container.innerHTML = '<div class="status note">Loading Wars from database...</div>';
+  const cacheKey = "gkAdminWarsCache";
+  let hasCachedWars = false;
 
+  // Show previously loaded Wars immediately
+  try {
+    const cachedData = sessionStorage.getItem(cacheKey);
+
+    if (cachedData) {
+      const cachedWars = JSON.parse(cachedData);
+
+      if (Array.isArray(cachedWars)) {
+        renderDatabaseWars(cachedWars);
+        populateWarSelector(cachedWars);
+        hasCachedWars = true;
+      }
+    }
+  } catch (error) {
+    sessionStorage.removeItem(cacheKey);
+  }
+
+  // Show loading message only when no cached Wars exist
+  if (!hasCachedWars) {
+    container.innerHTML =
+      '<div class="status note">Loading Wars...</div>';
+  }
+
+  // Refresh the latest Wars from Google Sheets
   try {
     const result = await adminApi("getAdminWars");
 
     if (!result.success) {
-      container.innerHTML =
-        '<div class="status note">' +
-        escapeHtml(result.message || "Unable to load Wars.") +
-        '</div>';
+      if (!hasCachedWars) {
+        container.innerHTML =
+          '<div class="status note">' +
+          escapeHtml(result.message || "Unable to load Wars.") +
+          '</div>';
+      }
       return;
     }
 
- renderDatabaseWars(result.wars);
-populateWarSelector(result.wars);  
+    const wars = result.wars || [];
+
+    // Save the latest data in the cache
+    sessionStorage.setItem(cacheKey, JSON.stringify(wars));
+
+    // Update the screen with fresh data
+    renderDatabaseWars(wars);
+    populateWarSelector(wars);
 
   } catch (error) {
-    container.innerHTML =
-      '<div class="status note">Database connection failed. Please try again.</div>';
+    if (!hasCachedWars) {
+      container.innerHTML =
+        '<div class="status note">Database connection failed. Please try again.</div>';
+    }
   }
 }
+
 
 function renderDatabaseWars(wars) {
   const container = document.getElementById("wars");
