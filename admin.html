@@ -62,42 +62,33 @@ button{
 </header>
 
 <div class="card">
-<h2>⚔️ Create a War</h2>
+  <h2>⚔️ Manage Existing War</h2>
 
-<label>War ID (Google Sheets)</label>
-<input id="warId" placeholder="Example: WAR001" value="WAR001">
+  <label>Select War</label>
+  <select id="warSelect">
+    <option value="">Loading Wars...</option>
+  </select>
 
-<label>War Name</label>
-<input id="warName" placeholder="Enter War name">
+  <label>War Name</label>
+  <input id="warName" placeholder="Enter War name">
 
-<label>Subject</label>
-<select id="subject">
-<option value="">Select subject</option>
-<option>History</option>
-<option>Geography</option>
-<option>Indian Polity</option>
-<option>Science</option>
-<option>Mathematics</option>
-<option>Economics</option>
-<option>Current Affairs</option>
-<option>General Knowledge</option>
-</select>
+  <label>Time per Question (seconds)</label>
+  <input id="timer" type="number" min="1" placeholder="30">
 
-<label>Topic</label>
-<input id="topic" placeholder="Enter topic">
+  <label>War Instructions</label>
+  <textarea id="instructions" rows="3"
+    placeholder="Enter instructions for participants"></textarea>
 
-<label>Number of Questions</label>
-<input id="questions" type="number" min="1" placeholder="Example: 25">
+  <div class="status note" id="selectedWarInfo">
+    Select a War to view its details.
+  </div>
 
-<label>Time per Question (seconds)</label>
-<input id="timer" type="number" min="1" value="50">
-
-<label>War Instructions (optional)</label>
-<textarea id="instructions" rows="3" placeholder="Rules or instructions for participants"></textarea>
-
-<button class="primary" onclick="activateWar()">⚔️ Activate War</button>
-<button class="secondary" onclick="saveDraft()">Save Draft</button>
+  <button class="primary" onclick="saveSelectedWar()">
+    Save War Changes
+  </button>
 </div>
+
+
 
 <div class="card">
 <h2>📋 War Status</h2>
