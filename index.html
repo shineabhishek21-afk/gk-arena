@@ -908,6 +908,52 @@ function showStudentForm(type){
   message.textContent = 'Connection error. Please try again.';
  }
 } 
+async function studentLoginSubmit(){
+
+ const username = document.getElementById('studentLoginUsername').value.trim();
+ const password = document.getElementById('studentLoginPassword').value;
+ const message = document.getElementById('studentAccountMessage');
+
+ if(!username || !password){
+  message.textContent = 'Please enter username and password.';
+  return;
+ }
+
+ message.textContent = 'Logging in...';
+
+ try{
+  const response = await fetch(API_URL,{
+   method:'POST',
+   headers:{
+    'Content-Type':'text/plain;charset=utf-8'
+   },
+   body:JSON.stringify({
+    action:'studentLogin',
+    username:username,
+    password:password
+   })
+  });
+
+  const result = await response.json();
+
+  if(result.success){
+
+   sessionStorage.setItem('gkStudentToken',result.token);
+   sessionStorage.setItem('gkStudentId',result.studentId);
+   sessionStorage.setItem('gkStudentName',result.fullName);
+
+   message.textContent = 'Welcome, ' + result.fullName + '!';
+
+   document.getElementById('studentLoginPassword').value = '';
+
+  }else{
+   message.textContent = result.message || 'Login failed.';
+  }
+
+ }catch(error){
+  message.textContent = 'Connection error. Please try again.';
+ }
+}  
 function showToast(msg){
  const t=document.getElementById('toast');
  t.textContent=msg;t.style.display='block';
