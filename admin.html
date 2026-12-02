@@ -271,9 +271,8 @@ async function changeWarStatus(warId, newStatus) {
 
     await loadAdminWars();
 
-    document.getElementById("selectedWarInfo").textContent =
-      "War " + warId + " approved successfully.";
-
+document.getElementById("selectedWarInfo").textContent =
+  "War " + warId + " status updated to " + newStatus + ".";
   } catch (error) {
     alert("Connection failed. Please try again.");
   }
