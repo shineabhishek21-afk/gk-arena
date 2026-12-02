@@ -865,6 +865,49 @@ function showStudentForm(type){
 
  document.getElementById('studentAccountMessage').textContent = '';
 }  
+ async function studentRegisterSubmit(){
+
+ const fullName = document.getElementById('studentFullName').value.trim();
+ const username = document.getElementById('studentRegisterUsername').value.trim();
+ const password = document.getElementById('studentRegisterPassword').value;
+ const message = document.getElementById('studentAccountMessage');
+
+ if(!fullName || !username || !password){
+  message.textContent = 'Please fill in all fields.';
+  return;
+ }
+
+ message.textContent = 'Submitting registration...';
+
+ try{
+  const response = await fetch(API_URL,{
+   method:'POST',
+   headers:{
+    'Content-Type':'text/plain;charset=utf-8'
+   },
+   body:JSON.stringify({
+    action:'studentRegister',
+    fullName:fullName,
+    username:username,
+    password:password
+   })
+  });
+
+  const result = await response.json();
+
+  message.textContent = result.message ||
+   (result.success ? 'Registration submitted.' : 'Registration failed.');
+
+  if(result.success){
+   document.getElementById('studentFullName').value = '';
+   document.getElementById('studentRegisterUsername').value = '';
+   document.getElementById('studentRegisterPassword').value = '';
+  }
+
+ }catch(error){
+  message.textContent = 'Connection error. Please try again.';
+ }
+} 
 function showToast(msg){
  const t=document.getElementById('toast');
  t.textContent=msg;t.style.display='block';
