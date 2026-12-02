@@ -370,15 +370,54 @@ renderArenaWars();
  </div>
 </section>
 
+
 <section id="profile" class="view">
- <h2 class="page-title">👤 My Profile</h2>
- <p class="page-sub">Your personal account space.</p>
+ <h2 class="page-title">👤 Student Account</h2>
+ <p class="page-sub">Login or create your GK ARENA account.</p>
+
  <div class="empty">
   <div class="empty-icon">🎓</div>
-  <h3>Student Profile</h3>
-  <p>Account, preferences and achievements will be added in a later stage.</p>
+  <h3>Welcome to GK ARENA</h3>
+  <p>Choose an option to continue.</p>
+
+  <button type="button" onclick="showStudentForm('login')">
+   Student Login
+  </button>
+
+  <button type="button" onclick="showStudentForm('register')">
+   Create Account
+  </button>
  </div>
+
+ <div id="studentLoginForm" style="display:none;">
+  <h3>Student Login</h3>
+  <input id="studentLoginUsername" type="text"
+   placeholder="Username">
+  <input id="studentLoginPassword" type="password"
+   placeholder="Password">
+  <button type="button" onclick="studentLoginSubmit()">
+   Login
+  </button>
+ </div>
+
+ <div id="studentRegisterForm" style="display:none;">
+  <h3>Create Student Account</h3>
+  <input id="studentFullName" type="text"
+   placeholder="Full Name">
+  <input id="studentRegisterUsername" type="text"
+   placeholder="Choose Username">
+  <input id="studentRegisterPassword" type="password"
+   placeholder="Create Password">
+  <button type="button" onclick="studentRegisterSubmit()">
+   Register
+  </button>
+ </div>
+
+ <p id="studentAccountMessage"></p>
 </section>
+</main>
+</div>
+
 </main>
 </div>
 
