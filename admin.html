@@ -212,6 +212,58 @@ function showSelectedWar() {
     "<br>Status: " + escapeHtml(war.status);
 }
 
+async function saveSelectedWar() {
+  const button = document.querySelector(
+    'button[onclick="saveSelectedWar()"]'
+  );
+
+  const warId = document.getElementById("warSelect").value;
+  const warName = document.getElementById("warName").value.trim();
+  const timer = Number(document.getElementById("timer").value);
+  const instructions = document.getElementById("instructions").value.trim();
+
+  if (!warId) {
+    alert("Please select a War first.");
+    return;
+  }
+
+  if (!warName || !Number.isInteger(timer) || timer < 1) {
+    alert("Please enter a valid War name and timer.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    const result = await adminApi("saveAdminWar", {
+      warId: warId,
+      warName: warName,
+      timer: timer,
+      instructions: instructions
+    });
+
+    if (!result.success) {
+      alert(result.message || "Unable to save War.");
+      return;
+    }
+
+    alert("War details saved successfully!");
+
+    const savedWarId = warId;
+    await loadAdminWars();
+
+    document.getElementById("warSelect").value = savedWarId;
+    showSelectedWar();
+
+  } catch (error) {
+    alert("Save failed. Please try again.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save War Changes";
+  }
+}
+
 async function loginAdmin() {
   const email = document.getElementById("adminEmail").value.trim();
   const password = document.getElementById("adminPassword").value;
