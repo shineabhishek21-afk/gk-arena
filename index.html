@@ -1198,6 +1198,375 @@ document.getElementById('studentLoginForm').style.display = 'block';
 document.getElementById('studentRegisterForm').style.display = 'none';
  document.getElementById('studentAccountMessage').textContent = 'You have logged out.';
 }  
+
+let practiceSubject = '';
+let practiceTopic = '';
+let practiceQuestions = [];
+let practiceQuestionIndex = 0;
+let practiceAnswerLocked = false;
+
+function practiceEscape(value) {
+ return String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[char]));
+}
+
+async function openPracticeSubject(subject) {
+ const token = sessionStorage.getItem('gkStudentToken');
+
+ if (!token) {
+  showToast('Please login to use Practice.');
+  navigate('profile');
+  return;
+ }
+
+ practiceSubject = subject;
+
+ document.getElementById('practiceSubjects').style.display = 'none';
+ document.getElementById('practiceQuizPanel').style.display = 'none';
+ document.getElementById('practiceTopicsPanel').style.display = 'block';
+
+ document.getElementById('practiceSubjectTitle').textContent =
+  subject + ' — Topics';
+
+ const list = document.getElementById('practiceTopicsList');
+
+ list.innerHTML = `
+  <div class="empty">
+   <div class="empty-icon">⏳</div>
+   <h3>Loading Topics...</h3>
+   <p>Please wait.</p>
+  </div>`;
+
+ try {
+  const response = await fetch(API_URL, {
+   method: 'POST',
+   headers: {
+    'Content-Type': 'text/plain;charset=utf-8'
+   },
+   body: JSON.stringify({
+    action: 'getPracticeTopics',
+    token: token,
+    subject: subject
+   })
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+   throw new Error(result.message || 'Unable to load topics.');
+  }
+
+  const topics = result.topics || [];
+
+  if (!topics.length) {
+   list.innerHTML = `
+    <div class="empty">
+     <div class="empty-icon">📚</div>
+     <h3>No Topics Available</h3>
+     <p>Questions for this subject will appear here when added by Admin.</p>
+    </div>`;
+   return;
+  }
+
+  list.innerHTML = '';
+
+  topics.forEach(topic => {
+   const card = document.createElement('div');
+   card.className = 'subject';
+
+   const info = document.createElement('div');
+   info.className = 'subject-info';
+
+   const title = document.createElement('h3');
+   title.textContent = topic;
+
+   const description = document.createElement('p');
+   description.textContent = 'Tap to start practice';
+
+   info.append(title, description);
+   card.append(info);
+
+   const arrow = document.createElement('span');
+   arrow.textContent = '→';
+   card.append(arrow);
+
+   card.onclick = () => openPracticeTopic(topic);
+
+   list.appendChild(card);
+  });
+
+ } catch (error) {
+  list.innerHTML = `
+   <div class="empty">
+    <div class="empty-icon">⚠️</div>
+    <h3>Could Not Load Topics</h3>
+    <p>${practiceEscape(error.message)}</p>
+   </div>`;
+ }
+}
+
+function backToPracticeSubjects() {
+ document.getElementById('practiceTopicsPanel').style.display = 'none';
+ document.getElementById('practiceQuizPanel').style.display = 'none';
+ document.getElementById('practiceSubjects').style.display = 'flex';
+}
+
+async function openPracticeTopic(topic) {
+ const token = sessionStorage.getItem('gkStudentToken');
+
+ if (!token) {
+  showToast('Please login again.');
+  navigate('profile');
+  return;
+ }
+
+ practiceTopic = topic;
+ practiceQuestions = [];
+ practiceQuestionIndex = 0;
+ practiceAnswerLocked = false;
+
+ document.getElementById('practiceTopicsPanel').style.display = 'none';
+ document.getElementById('practiceQuizPanel').style.display = 'block';
+
+ document.getElementById('practiceTopicTitle').textContent =
+  practiceSubject + ' — ' + topic;
+
+ const content = document.getElementById('practiceQuestionContent');
+
+ content.innerHTML = `
+  <div class="empty">
+   <div class="empty-icon">⏳</div>
+   <h3>Loading Questions...</h3>
+   <p>Please wait.</p>
+  </div>`;
+
+ try {
+  const response = await fetch(API_URL, {
+   method: 'POST',
+   headers: {
+    'Content-Type': 'text/plain;charset=utf-8'
+   },
+   body: JSON.stringify({
+    action: 'getPracticeQuestions',
+    token: token,
+    subject: practiceSubject,
+    topic: practiceTopic
+   })
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+   throw new Error(result.message || 'Unable to load questions.');
+  }
+
+  practiceQuestions = result.questions || [];
+
+  if (!practiceQuestions.length) {
+   content.innerHTML = `
+    <div class="empty">
+     <div class="empty-icon">📝</div>
+     <h3>No Questions Available</h3>
+     <p>Questions for this topic have not been added yet.</p>
+    </div>`;
+   return;
+  }
+
+  renderPracticeQuestion();
+
+ } catch (error) {
+  content.innerHTML = `
+   <div class="empty">
+    <div class="empty-icon">⚠️</div>
+    <h3>Connection Error</h3>
+    <p>${practiceEscape(error.message)}</p>
+   </div>`;
+ }
+}
+
+function backToPracticeTopics() {
+ document.getElementById('practiceQuizPanel').style.display = 'none';
+ document.getElementById('practiceTopicsPanel').style.display = 'block';
+}
+
+function renderPracticeQuestion() {
+ const content = document.getElementById('practiceQuestionContent');
+
+ if (!content || !practiceQuestions.length) return;
+
+ practiceAnswerLocked = false;
+
+ const q = practiceQuestions[practiceQuestionIndex];
+
+ const options = [
+  ['A', q.optionA],
+  ['B', q.optionB],
+  ['C', q.optionC],
+  ['D', q.optionD]
+ ];
+
+ content.innerHTML = `
+  <div style="background:#111c2e;border:1px solid #26354c;border-radius:22px;padding:20px">
+
+   <p style="color:#60a5fa;font-weight:bold;margin-bottom:18px">
+    Question ${practiceQuestionIndex + 1} / ${practiceQuestions.length}
+   </p>
+
+   <h3 style="font-size:18px;line-height:1.6;margin-bottom:22px">
+    ${practiceEscape(q.question)}
+   </h3>
+
+   <div style="display:flex;flex-direction:column;gap:12px">
+    ${options.map(([letter, value]) => `
+     <button class="answer-option"
+      onclick="checkPracticeAnswer('${letter}')">
+      <strong>${letter}.</strong> ${practiceEscape(value)}
+     </button>
+    `).join('')}
+   </div>
+
+  </div>`;
+}
+
+async function checkPracticeAnswer(selectedAnswer) {
+ if (practiceAnswerLocked) return;
+
+ practiceAnswerLocked = true;
+
+ const content = document.getElementById('practiceQuestionContent');
+ const buttons = content.querySelectorAll('.answer-option');
+
+ buttons.forEach(button => {
+  button.disabled = true;
+  button.style.opacity = '0.7';
+ });
+
+ const q = practiceQuestions[practiceQuestionIndex];
+
+ try {
+  const response = await fetch(API_URL, {
+   method: 'POST',
+   headers: {
+    'Content-Type': 'text/plain;charset=utf-8'
+   },
+   body: JSON.stringify({
+    action: 'checkPracticeAnswer',
+    token: sessionStorage.getItem('gkStudentToken'),
+    subject: practiceSubject,
+    topic: practiceTopic,
+    questionNo: q.questionNo,
+    selectedAnswer: selectedAnswer
+   })
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+   throw new Error(result.message || 'Could not check answer.');
+  }
+
+  const correct = String(result.correctAnswer || '').toUpperCase();
+  const isCorrect = Boolean(result.isCorrect);
+
+  buttons.forEach(button => {
+   const letter = button.querySelector('strong').textContent
+    .replace('.', '');
+
+   if (letter === correct) {
+    button.style.border = '2px solid #22c55e';
+    button.style.background = '#153c2a';
+   } else if (letter === selectedAnswer && !isCorrect) {
+    button.style.border = '2px solid #ef4444';
+    button.style.background = '#3b1c25';
+   }
+  });
+
+  const feedback = document.createElement('div');
+  feedback.style.marginTop = '18px';
+  feedback.style.padding = '18px';
+  feedback.style.borderRadius = '16px';
+  feedback.style.background = isCorrect ? '#153c2a' : '#3b1c25';
+  feedback.style.border = '1px solid ' +
+   (isCorrect ? '#22c55e' : '#ef4444');
+
+  const heading = document.createElement('h3');
+  heading.style.color = isCorrect ? '#4ade80' : '#f87171';
+  heading.textContent = isCorrect
+   ? '✅ Correct Answer!'
+   : '❌ Incorrect Answer';
+
+  const answer = document.createElement('p');
+  answer.style.marginTop = '12px';
+  answer.textContent = 'Correct Answer: ' + correct;
+
+  const explanation = document.createElement('p');
+  explanation.style.marginTop = '12px';
+  explanation.style.color = '#cbd5e1';
+  explanation.style.lineHeight = '1.6';
+  explanation.textContent =
+   result.explanation || 'No explanation available.';
+
+  const nextButton = document.createElement('button');
+  nextButton.style.width = '100%';
+  nextButton.style.padding = '14px';
+  nextButton.style.marginTop = '18px';
+  nextButton.style.border = '0';
+  nextButton.style.borderRadius = '12px';
+  nextButton.style.background = '#60a5fa';
+  nextButton.style.color = '#0b1220';
+  nextButton.style.fontWeight = 'bold';
+
+  nextButton.textContent =
+   practiceQuestionIndex < practiceQuestions.length - 1
+    ? 'Next Question →'
+    : 'Finish Practice';
+
+  nextButton.onclick = nextPracticeQuestion;
+
+  feedback.append(heading, answer, explanation, nextButton);
+  content.appendChild(feedback);
+
+ } catch (error) {
+  practiceAnswerLocked = false;
+
+  buttons.forEach(button => {
+   button.disabled = false;
+   button.style.opacity = '1';
+  });
+
+  showToast(error.message || 'Could not check answer.');
+ }
+}
+
+function nextPracticeQuestion() {
+ practiceQuestionIndex++;
+
+ if (practiceQuestionIndex < practiceQuestions.length) {
+  renderPracticeQuestion();
+  return;
+ }
+
+ document.getElementById('practiceQuestionContent').innerHTML = `
+  <div class="empty">
+   <div class="empty-icon">🏆</div>
+   <h3>Practice Completed!</h3>
+   <p>You have completed all questions in this topic.</p>
+   <p style="margin-top:10px">You can practise this topic again anytime.</p>
+   <button onclick="openPracticeTopic(practiceTopic)"
+    style="margin-top:18px;padding:13px 20px;border:0;border-radius:12px;background:#60a5fa;color:#0b1220;font-weight:bold">
+    ↻ Practise Again
+   </button>
+   <button onclick="backToPracticeTopics()"
+    style="margin-top:12px;padding:13px 20px;border:1px solid #26354c;border-radius:12px;background:#172238;color:#f1f5f9;font-weight:bold">
+    ← Back to Topics
+   </button>
+  </div>`;
+}
   
 function showToast(msg){
  const t=document.getElementById('toast');
