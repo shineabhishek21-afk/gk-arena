@@ -461,23 +461,34 @@ renderArenaWars();
 
   <div class="account-panel">
 
-    <div id="studentWelcome">
-      <h3 class="account-heading">Welcome, Student!</h3>
-      <p class="account-description">
-        Your journey to becoming a GK champion starts here.
-      </p>
+   
+<div id="studentLoggedIn" style="display:none;">
 
-      <button type="button" class="account-action"
-        onclick="showStudentForm('login')">
-        Student Login
-      </button>
+  <h3 class="account-heading">👤 Student Profile</h3>
 
-      <button type="button" class="account-action account-secondary"
-        onclick="showStudentForm('register')">
-        Create New Account
-      </button>
-    </div>
+  <p class="account-description">
+    Your GK ARENA account details.
+  </p>
 
+  <div class="quick">
+    <p style="color:#94a3b8;font-size:12px;">FULL NAME</p>
+    <h3 id="profileStudentName" style="margin-top:6px;">--</h3>
+
+    <p style="color:#94a3b8;font-size:12px;margin-top:18px;">USERNAME</p>
+    <h3 id="profileStudentUsername" style="margin-top:6px;">--</h3>
+
+    <p style="color:#94a3b8;font-size:12px;margin-top:18px;">ACCOUNT STATUS</p>
+    <h3 style="color:#4ade80;margin-top:6px;">APPROVED</h3>
+  </div>
+
+  <button type="button" class="account-action"
+    style="background:#ef4444;color:white;margin-top:20px;"
+    onclick="studentLogout()">
+    Logout
+  </button>
+
+</div>
+ 
     <div id="studentLoginForm" style="display:none;">
       <h3 class="account-heading">Student Login</h3>
       <p class="account-description">
@@ -1119,7 +1130,7 @@ async function studentLoginSubmit(){
 
  const username = document.getElementById('studentLoginUsername').value.trim();
  const password = document.getElementById('studentLoginPassword').value;
- const message = document.getElementById('studentAccountMessage');
+ const message = document.getElementById('studentAccountMessage'); 
 
  if(!username || !password){
   message.textContent = 'Please enter username and password.';
@@ -1148,6 +1159,7 @@ async function studentLoginSubmit(){
    sessionStorage.setItem('gkStudentToken',result.token);
    sessionStorage.setItem('gkStudentId',result.studentId);
    sessionStorage.setItem('gkStudentName',result.fullName);
+   sessionStorage.setItem('gkStudentUsername',username); 
 
    document.getElementById('studentLoginPassword').value = '';
 
@@ -1170,7 +1182,34 @@ async function studentLoginSubmit(){
   message.textContent = 'Connection error. Please try again.';
  }
 }
- 
+
+
+function showStudentProfile(){
+
+ const name = sessionStorage.getItem('gkStudentName');
+ const username = sessionStorage.getItem('gkStudentUsername');
+
+ if(name && username){
+
+  document.getElementById('studentWelcome').style.display = 'none';
+  document.getElementById('studentLoginForm').style.display = 'none';
+  document.getElementById('studentRegisterForm').style.display = 'none';
+
+  document.getElementById('studentLoggedIn').style.display = 'block';
+
+  document.getElementById('profileStudentName').textContent = name;
+  document.getElementById('profileStudentUsername').textContent = username;
+
+  document.getElementById('studentAccountMessage').textContent = '';
+
+ }else{
+
+  document.getElementById('studentLoggedIn').style.display = 'none';
+  document.getElementById('studentWelcome').style.display = 'block';
+
+ }
+}
+  
 function showToast(msg){
  const t=document.getElementById('toast');
  t.textContent=msg;t.style.display='block';
