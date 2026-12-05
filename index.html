@@ -1169,7 +1169,6 @@ async function studentLoginSubmit(){
    // Hide student login and registration forms
    document.getElementById('studentLoginForm').style.display = 'none';
    document.getElementById('studentRegisterForm').style.display = 'none';
-   document.getElementById('studentWelcome').style.display = 'none';
 
    // Show welcome message
    message.textContent = 'Welcome, ' + result.fullName + '!';
@@ -1186,7 +1185,6 @@ async function studentLoginSubmit(){
  }
 }
 
-
 function showStudentProfile(){
 
  const name = sessionStorage.getItem('gkStudentName');
@@ -1194,10 +1192,8 @@ function showStudentProfile(){
 
  if(name && username){
 
-  document.getElementById('studentWelcome').style.display = 'none';
   document.getElementById('studentLoginForm').style.display = 'none';
   document.getElementById('studentRegisterForm').style.display = 'none';
-
   document.getElementById('studentLoggedIn').style.display = 'block';
 
   document.getElementById('profileStudentName').textContent = name;
@@ -1208,10 +1204,13 @@ function showStudentProfile(){
  }else{
 
   document.getElementById('studentLoggedIn').style.display = 'none';
-  document.getElementById('studentWelcome').style.display = 'block';
+  document.getElementById('studentLoginForm').style.display = 'block';
+  document.getElementById('studentRegisterForm').style.display = 'none';
 
  }
+
 }
+
 async function studentLogout(){
 
  const token = sessionStorage.getItem('gkStudentToken');
