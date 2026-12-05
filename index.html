@@ -550,68 +550,127 @@ let questionTimerSeconds=50;
 let questionTimerInterval=null;
 let quizStartTime=null;
 let quizTimeTaken=0;
-function selectAnswer(selected){
- if(answerLocked)return;
+async function selectAnswer(selected) {
+  if (answerLocked) return;
 
- clearInterval(questionTimerInterval);
+  answerLocked = true;
+  clearInterval(questionTimerInterval);
 
- answerLocked=true;
- const q=quizQuestions[currentQuestionIndex];
- const correct=String(q.correctAnswer).trim().toUpperCase();
- const chosen=String(selected).trim().toUpperCase();
+  const q = quizQuestions[currentQuestionIndex];
+  const buttons = document.querySelectorAll('.answer-option');
 
- const isCorrect=chosen===correct;
- const isTimeout=chosen==="TIMEOUT";
+  buttons.forEach(button => {
+    button.disabled = true;
+    button.style.opacity = '0.75';
+  });
 
- if(isCorrect){
-  quizScore++;
- }
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
+      body: JSON.stringify({
+        action: 'checkStudentAnswer',
+        token: sessionStorage.getItem('gkStudentToken'),
+        warId: q.warId,
+        questionNo: q.questionNo,
+        selectedAnswer: selected
+      })
+    });
 
- const buttons=document.querySelectorAll('.answer-option');
+    const result = await response.json();
 
- buttons.forEach(button=>{
-  button.disabled=true;
-  button.style.opacity='0.75';
- });
+    if (!result.success) {
+      throw new Error(result.message || 'Could not check answer.');
+    }
 
-const selectedButton=isTimeout?null:document.querySelector(
-  '.answer-option[onclick="selectAnswer(\''+selected+'\')"]'
-); 
+    const correct = String(result.correctAnswer || '')
+      .trim()
+      .toUpperCase();
 
- if(selectedButton){
-  selectedButton.style.border=isCorrect
-   ?'2px solid #22c55e'
-   :'2px solid #ef4444';
+    const isCorrect = Boolean(result.isCorrect);
+    const isTimeout = selected === 'TIMEOUT';
 
-  selectedButton.style.background=isCorrect
-   ?'#153c2a'
-   :'#3b1c25';
- }
+    if (isCorrect) {
+      quizScore++;
+    }
 
- const content=document.getElementById('quizContent');
+    const selectedButton = isTimeout ? null : document.querySelector(
+      '.answer-option[onclick="selectAnswer(\\'' + selected + '\\')"]'
+    );
 
- content.innerHTML+=`
-  <div style="margin-top:18px;padding:18px;border-radius:16px;background:${isCorrect?'#153c2a':'#3b1c25'};border:1px solid ${isCorrect?'#22c55e':'#ef4444'}">
+    if (selectedButton) {
+      selectedButton.style.border = isCorrect
+        ? '2px solid #22c55e'
+        : '2px solid #ef4444';
 
-   <h3 style="color:${isCorrect?'#4ade80':'#f87171'}">
-   ${isTimeout?'⏰ Time\'s Up!':(isCorrect?'✅ Correct Answer!':'❌ Incorrect Answer')} 
-   </h3>
+      selectedButton.style.background = isCorrect
+        ? '#153c2a'
+        : '#3b1c25';
+    }
 
-   <p style="margin-top:10px;color:#f1f5f9">
-    Correct Answer: ${correct}
-   </p>
+    const content = document.getElementById('quizContent');
 
-   <p style="margin-top:10px;color:#cbd5e1">
-    ${q.explanation||'No explanation available.'}
-   </p>
+    const feedback = document.createElement('div');
+    feedback.style.marginTop = '18px';
+    feedback.style.padding = '18px';
+    feedback.style.borderRadius = '16px';
+    feedback.style.background = isCorrect ? '#153c2a' : '#3b1c25';
+    feedback.style.border = '1px solid ' +
+      (isCorrect ? '#22c55e' : '#ef4444');
 
-   <button onclick="nextQuestion()" style="margin-top:18px;width:100%;padding:14px;border:0;border-radius:12px;background:#60a5fa;color:#0b1220;font-weight:bold">
-    ${currentQuestionIndex<quizQuestions.length-1?'Next Question →':'Finish War →'}
-   </button>
+    const heading = document.createElement('h3');
+    heading.style.color = isCorrect ? '#4ade80' : '#f87171';
+    heading.textContent = isTimeout
+      ? "⏰ Time's Up!"
+      : (isCorrect ? '✅ Correct Answer!' : '❌ Incorrect Answer');
 
-  </div>
- `;
-}  
+    const answerText = document.createElement('p');
+    answerText.style.marginTop = '10px';
+    answerText.style.color = '#f1f5f9';
+    answerText.textContent = 'Correct Answer: ' + correct;
+
+    const explanationText = document.createElement('p');
+    explanationText.style.marginTop = '10px';
+    explanationText.style.color = '#cbd5e1';
+    explanationText.textContent =
+      result.explanation || 'No explanation available.';
+
+    const nextButton = document.createElement('button');
+    nextButton.style.marginTop = '18px';
+    nextButton.style.width = '100%';
+    nextButton.style.padding = '14px';
+    nextButton.style.border = '0';
+    nextButton.style.borderRadius = '12px';
+    nextButton.style.background = '#60a5fa';
+    nextButton.style.color = '#0b1220';
+    nextButton.style.fontWeight = 'bold';
+    nextButton.textContent =
+      currentQuestionIndex < quizQuestions.length - 1
+        ? 'Next Question →'
+        : 'Finish War →';
+    nextButton.onclick = nextQuestion;
+
+    feedback.appendChild(heading);
+    feedback.appendChild(answerText);
+    feedback.appendChild(explanationText);
+    feedback.appendChild(nextButton);
+
+    content.appendChild(feedback);
+
+  } catch (error) {
+    answerLocked = false;
+
+    buttons.forEach(button => {
+      button.disabled = false;
+      button.style.opacity = '1';
+    });
+
+    showToast(error.message || 'Could not check answer. Please try again.');
+    startQuestionTimer();
+  }
+}
 function nextQuestion(){
  currentQuestionIndex++;
  answerLocked=false;
