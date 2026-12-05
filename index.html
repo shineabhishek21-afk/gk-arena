@@ -1114,6 +1114,7 @@ async function loadAvailableUsernames() {
   }
 }
  
+
 async function studentLoginSubmit(){
 
  const username = document.getElementById('studentLoginUsername').value.trim();
@@ -1148,9 +1149,18 @@ async function studentLoginSubmit(){
    sessionStorage.setItem('gkStudentId',result.studentId);
    sessionStorage.setItem('gkStudentName',result.fullName);
 
+   document.getElementById('studentLoginPassword').value = '';
+
+   // Hide student login and registration forms
+   document.getElementById('studentLoginForm').style.display = 'none';
+   document.getElementById('studentRegisterForm').style.display = 'none';
+   document.getElementById('studentWelcome').style.display = 'none';
+
+   // Show welcome message
    message.textContent = 'Welcome, ' + result.fullName + '!';
 
-   document.getElementById('studentLoginPassword').value = '';
+   // Open Home screen
+   navigate('home');
 
   }else{
    message.textContent = result.message || 'Login failed.';
@@ -1159,7 +1169,8 @@ async function studentLoginSubmit(){
  }catch(error){
   message.textContent = 'Connection error. Please try again.';
  }
-}  
+}
+ 
 function showToast(msg){
  const t=document.getElementById('toast');
  t.textContent=msg;t.style.display='block';
