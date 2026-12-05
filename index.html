@@ -919,10 +919,13 @@ function showStudentForm(type){
   message.textContent = 'Connection error. Please try again.';
  }
 } 
-async function loadAvailableUsernames() {
-  const dropdown = document.getElementById('studentRegisterUsername');
 
-  dropdown.innerHTML = '<option value="">Loading usernames...</option>';
+async function loadAvailableUsernames() {
+  const container = document.getElementById('usernameSuggestions');
+  const selectedInput = document.getElementById('studentRegisterUsername');
+
+  selectedInput.value = '';
+  container.innerHTML = '<p>Loading usernames...</p>';
 
   try {
     const response = await fetch(API_URL, {
@@ -937,23 +940,53 @@ async function loadAvailableUsernames() {
 
     const result = await response.json();
 
-    dropdown.innerHTML = '<option value="">Choose your username</option>';
+    container.innerHTML = '';
 
-    if (result.success && result.usernames.length > 0) {
-      result.usernames.forEach(username => {
-        const option = document.createElement('option');
-        option.value = username;
-        option.textContent = username;
-        dropdown.appendChild(option);
-      });
-    } else {
-      dropdown.innerHTML = '<option value="">No usernames available</option>';
+    if (!result.success || !result.usernames || result.usernames.length === 0) {
+      container.innerHTML = '<p>No usernames available.</p>';
+      return;
     }
 
+    const shuffled = [...result.usernames]
+      .sort(() => Math.random() - 0.5);
+
+    const suggestions = shuffled.slice(0, 4);
+
+    suggestions.forEach(username => {
+      const button = document.createElement('button');
+
+      button.type = 'button';
+      button.textContent = username;
+
+      button.style.padding = '14px 8px';
+      button.style.borderRadius = '12px';
+      button.style.border = '1px solid #26354c';
+      button.style.background = '#172238';
+      button.style.color = '#f1f5f9';
+      button.style.fontWeight = 'bold';
+
+      button.onclick = function() {
+        selectedInput.value = username;
+
+        container.querySelectorAll('button').forEach(item => {
+          item.style.border = '1px solid #26354c';
+          item.style.background = '#172238';
+          item.style.color = '#f1f5f9';
+        });
+
+        button.style.border = '2px solid #22c55e';
+        button.style.background = '#153c2a';
+        button.style.color = '#4ade80';
+      };
+
+      container.appendChild(button);
+    });
+
   } catch (error) {
-    dropdown.innerHTML = '<option value="">Could not load usernames</option>';
+    container.innerHTML = '<p>Could not load usernames. Please try again.</p>';
   }
-}  
+}
+ 
 async function studentLoginSubmit(){
 
  const username = document.getElementById('studentLoginUsername').value.trim();
