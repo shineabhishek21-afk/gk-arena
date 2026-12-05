@@ -909,6 +909,41 @@ function showStudentForm(type){
   message.textContent = 'Connection error. Please try again.';
  }
 } 
+async function loadAvailableUsernames() {
+  const dropdown = document.getElementById('studentRegisterUsername');
+
+  dropdown.innerHTML = '<option value="">Loading usernames...</option>';
+
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
+      body: JSON.stringify({
+        action: 'getAvailableUsernames'
+      })
+    });
+
+    const result = await response.json();
+
+    dropdown.innerHTML = '<option value="">Choose your username</option>';
+
+    if (result.success && result.usernames.length > 0) {
+      result.usernames.forEach(username => {
+        const option = document.createElement('option');
+        option.value = username;
+        option.textContent = username;
+        dropdown.appendChild(option);
+      });
+    } else {
+      dropdown.innerHTML = '<option value="">No usernames available</option>';
+    }
+
+  } catch (error) {
+    dropdown.innerHTML = '<option value="">Could not load usernames</option>';
+  }
+}  
 async function studentLoginSubmit(){
 
  const username = document.getElementById('studentLoginUsername').value.trim();
