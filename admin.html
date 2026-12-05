@@ -383,6 +383,81 @@ async function saveSelectedWar() {
   }
 }
 
+async function loadPendingStudents() {
+  const container = document.getElementById("pendingStudents");
+
+  container.innerHTML =
+    '<div class="status note">Loading students...</div>';
+
+  try {
+    const result = await adminApi("getPendingStudents");
+
+    if (!result.success) {
+      container.innerHTML =
+        '<div class="status note">' +
+        escapeHtml(result.message || "Unable to load students.") +
+        '</div>';
+      return;
+    }
+
+    const students = result.students || [];
+
+    if (students.length === 0) {
+      container.innerHTML =
+        '<div class="status note">No pending students found.</div>';
+      return;
+    }
+
+    container.innerHTML = students.map(student => `
+      <div class="war">
+        <h3>${escapeHtml(student.fullName)}</h3>
+
+        <div class="note">
+          Username: ${escapeHtml(student.username)}<br>
+          Student ID: ${escapeHtml(student.studentId)}<br>
+          Registered: ${escapeHtml(student.registrationDate || "")}
+        </div>
+
+        <p class="green"><b>PENDING APPROVAL</b></p>
+
+        <button class="primary"
+          onclick="approveStudentAccount('${escapeHtml(student.studentId)}')">
+          Approve Student
+        </button>
+      </div>
+    `).join("");
+
+  } catch (error) {
+    container.innerHTML =
+      '<div class="status note">Connection failed. Please try again.</div>';
+  }
+}
+
+
+async function approveStudentAccount(studentId) {
+  if (!confirm("Are you sure you want to approve this student?")) {
+    return;
+  }
+
+  try {
+    const result = await adminApi("approveStudent", {
+      studentId: studentId
+    });
+
+    if (!result.success) {
+      alert(result.message || "Student approval failed.");
+      return;
+    }
+
+    alert("Student approved successfully!");
+
+    await loadPendingStudents();
+
+  } catch (error) {
+    alert("Connection failed. Please try again.");
+  }
+}
+
 async function loginAdmin() {
   const email = document.getElementById("adminEmail").value.trim();
   const password = document.getElementById("adminPassword").value;
