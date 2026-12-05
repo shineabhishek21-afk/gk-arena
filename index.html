@@ -865,6 +865,9 @@ function showStudentForm(type){
   type === 'register' ? 'block' : 'none';
 
  document.getElementById('studentAccountMessage').textContent = '';
+  if(type === 'register'){
+  loadAvailableUsernames();
+ } 
 }  
  async function studentRegisterSubmit(){
 
