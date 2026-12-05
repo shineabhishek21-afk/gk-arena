@@ -989,6 +989,9 @@ function navigate(id){
  if(id==='progress'){
   renderProgress();
  }
+ if(id==='profile'){
+  showStudentProfile();
+} 
 
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
 
@@ -1209,6 +1212,39 @@ function showStudentProfile(){
 
  }
 }
+async function studentLogout(){
+
+ const token = sessionStorage.getItem('gkStudentToken');
+
+ try{
+  if(token){
+   await fetch(API_URL,{
+    method:'POST',
+    headers:{
+     'Content-Type':'text/plain;charset=utf-8'
+    },
+    body:JSON.stringify({
+     action:'studentLogout',
+     token:token
+    })
+   });
+  }
+ }catch(error){
+  // Local logout will continue even if connection fails.
+ }
+
+ sessionStorage.removeItem('gkStudentToken');
+ sessionStorage.removeItem('gkStudentId');
+ sessionStorage.removeItem('gkStudentName');
+ sessionStorage.removeItem('gkStudentUsername');
+
+ document.getElementById('studentLoggedIn').style.display = 'none';
+ document.getElementById('studentWelcome').style.display = 'block';
+ document.getElementById('studentLoginForm').style.display = 'none';
+ document.getElementById('studentRegisterForm').style.display = 'none';
+
+ document.getElementById('studentAccountMessage').textContent = 'You have logged out.';
+}  
   
 function showToast(msg){
  const t=document.getElementById('toast');
