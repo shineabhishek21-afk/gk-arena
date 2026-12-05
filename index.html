@@ -334,249 +334,137 @@ button{font:inherit;cursor:pointer}
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbwiSictVzC1N_xpB8fjbnaXX32GpDLd0Kn7I-U12oA8LlMrG1BJ06U1Pg-s58sVwnI/exec";
 
-function renderArenaWars(){
+
+async function renderArenaWars(){
+
  const container=document.getElementById('arenaWars');
  if(!container)return;
 
- let wars=[];
- try{
-  wars=JSON.parse(localStorage.getItem('gkArenaWars')||'[]');
- }catch(e){
-  wars=[];
- }
+ container.innerHTML=`
+  <div class="empty">
+   <div class="empty-icon">⏳</div>
+   <h3>Loading Live Wars...</h3>
+   <p>Please wait.</p>
+  </div>`;
 
- const activeWars=wars.filter(w=>w.status==='ACTIVE');
+ const token=sessionStorage.getItem('gkStudentToken');
 
- if(!activeWars.length){
+ if(!token){
   container.innerHTML=`
    <div class="empty">
-    <div class="empty-icon">🏟️</div>
-    <h3>No Active Wars</h3>
-    <p>Active competitions will appear here when the Admin activates a War.</p>
+    <div class="empty-icon">🔒</div>
+    <h3>Student Login Required</h3>
+    <p>Please login to view live competitions.</p>
    </div>`;
   return;
  }
 
- container.innerHTML='';
+ try{
 
- activeWars.forEach(war=>{
-  const card=document.createElement('div');
-  card.className='feature live-card';
-  card.style.marginBottom='14px';
+  const response=await fetch(API_URL,{
+   method:'POST',
+   headers:{
+    'Content-Type':'text/plain;charset=utf-8'
+   },
+   body:JSON.stringify({
+    action:'getLiveStudentWars',
+    token:token
+   })
+  });
 
-  const content=document.createElement('div');
+  const data=await response.json();
 
-  const pill=document.createElement('div');
-  pill.className='live-pill';
-  pill.innerHTML='<span class="dot"></span> LIVE WAR';
+  if(!data.success){
+   container.innerHTML=`
+    <div class="empty">
+     <div class="empty-icon">⚠️</div>
+     <h3>Unable to Load Wars</h3>
+     <p>${data.message||'Please login again.'}</p>
+    </div>`;
+   return;
+  }
 
-  const title=document.createElement('h3');
-  title.textContent=war.name||'Untitled War';
-  title.style.margin='14px 0 8px';
+  const activeWars=data.wars||[];
 
-  const details=document.createElement('p');
-  details.style.lineHeight='1.8';
-  details.textContent=
-   'Subject: '+(war.subject||'')+
-   ' | Topic: '+(war.topic||'')+
-   ' | Questions: '+(war.questions||0)+
-   ' | Timer: '+(war.timer||0)+' sec';
+  if(!activeWars.length){
+   container.innerHTML=`
+    <div class="empty">
+     <div class="empty-icon">🏟️</div>
+     <h3>No Active Wars</h3>
+     <p>Live competitions will appear here when the Admin activates a War.</p>
+    </div>`;
+   return;
+  }
 
-  const instructions=document.createElement('p');
-  instructions.style.marginTop='10px';
-  instructions.style.color='#b4c5d8';
-  instructions.textContent=war.instructions||'Ready to compete?';
+  container.innerHTML='';
 
- const startBtn=document.createElement('button');
-startBtn.textContent='⚔️ Start War';
-startBtn.style.marginTop='14px';
-startBtn.style.width='100%';
-startBtn.style.padding='14px';
-startBtn.style.border='none';
-startBtn.style.borderRadius='12px';
-startBtn.style.background='linear-gradient(135deg,#00c853,#00e676)';
-startBtn.style.color='#000';
-startBtn.style.fontWeight='bold';
-startBtn.style.fontSize='16px';
-startBtn.style.cursor='pointer';
+  activeWars.forEach(war=>{
 
-startBtn.onclick=function(){
- startWar(war);
-};
+   const card=document.createElement('div');
+   card.className='feature live-card';
+   card.style.marginBottom='14px';
 
-content.append(pill,title,details,instructions,startBtn);
-card.append(content);
-container.append(card); 
- });
+   const content=document.createElement('div');
+
+   const pill=document.createElement('div');
+   pill.className='live-pill';
+   pill.innerHTML='<span class="dot"></span> LIVE WAR';
+
+   const title=document.createElement('h3');
+   title.textContent=war.name||'Untitled War';
+   title.style.margin='14px 0 8px';
+
+   const details=document.createElement('p');
+   details.style.lineHeight='1.8';
+   details.textContent=
+    'Subject: '+(war.subject||'')+
+    ' | Topic: '+(war.topic||'')+
+    ' | Questions: '+(war.questions||0)+
+    ' | Timer: '+(war.timer||0)+' sec';
+
+   const instructions=document.createElement('p');
+   instructions.style.marginTop='10px';
+   instructions.style.color='#b4c5d8';
+   instructions.textContent=war.instructions||'Ready to compete?';
+
+   const startBtn=document.createElement('button');
+   startBtn.textContent='⚔️ Start War';
+   startBtn.style.marginTop='14px';
+   startBtn.style.width='100%';
+   startBtn.style.padding='14px';
+   startBtn.style.border='none';
+   startBtn.style.borderRadius='12px';
+   startBtn.style.background='linear-gradient(135deg,#00c853,#00e676)';
+   startBtn.style.color='#000';
+   startBtn.style.fontWeight='bold';
+   startBtn.style.fontSize='16px';
+   startBtn.style.cursor='pointer';
+
+   startBtn.onclick=function(){
+    startWar(war);
+   };
+
+   content.append(pill,title,details,instructions,startBtn);
+   card.append(content);
+   container.append(card);
+
+  });
+
+ }catch(error){
+
+  console.error('Live Wars Error:',error);
+
+  container.innerHTML=`
+   <div class="empty">
+    <div class="empty-icon">⚠️</div>
+    <h3>Connection Error</h3>
+    <p>Could not connect to the server. Please try again.</p>
+   </div>`;
+
+ }
+
 }
-
-renderArenaWars();
-</script>
   
-
-<section id="quiz" class="view">
- <h2 class="page-title">⚔️ GK ARENA</h2>
- <p class="page-sub" id="quizWarName">Live War</p>
-
- <div id="quizContent">
-  <div class="empty">
-   <div class="empty-icon">⚡</div>
-   <h3>Preparing Your Battle</h3>
-   <p>Your quiz will appear here.</p>
-  </div>
- </div>
-</section>
-
-  
-<section id="practice" class="view">
- <h2 class="page-title">📚 Practice Zone</h2>
- <p class="page-sub">Improve your knowledge with unlimited practice.</p>
- <div class="subject-list">
-  <div class="subject"><div class="subject-icon">🏛️</div><div class="subject-info"><h3>History</h3><p>Practice by topic</p></div><span>→</span></div>
-  <div class="subject"><div class="subject-icon">🌍</div><div class="subject-info"><h3>Geography</h3><p>Practice by topic</p></div><span>→</span></div>
-  <div class="subject"><div class="subject-icon">⚖️</div><div class="subject-info"><h3>Indian Polity</h3><p>Practice by topic</p></div><span>→</span></div>
-  <div class="subject"><div class="subject-icon">🔬</div><div class="subject-info"><h3>Science</h3><p>Practice by topic</p></div><span>→</span></div>
-  <div class="subject"><div class="subject-icon">🔢</div><div class="subject-info"><h3>Mathematics</h3><p>Practice by topic</p></div><span>→</span></div>
- </div>
-</section>
-
-<section id="progress" class="view">
- <h2 class="page-title">📊 My Progress</h2>
- <p class="page-sub">Your personal learning and performance dashboard.</p>
- <div class="empty">
-  <div class="empty-icon">📈</div>
-  <h3>Your journey starts here</h3>
-  <p>Test scores, accuracy, streaks and topic-wise performance will appear here once the quiz system is connected.</p>
- </div>
-</section>
-
-
-
-<section id="profile" class="view">
-
-  <h2 class="page-title">👤 Student Account</h2>
-  <p class="account-description">
-    Welcome to GK ARENA. Sign in or create your student account to participate in competitions.
-  </p>
-
-  <div class="account-panel">
-
-   
-<div id="studentLoggedIn" style="display:none;">
-
-  <h3 class="account-heading">👤 Student Profile</h3>
-
-  <p class="account-description">
-    Your GK ARENA account details.
-  </p>
-
-  <div class="quick">
-    <p style="color:#94a3b8;font-size:12px;">FULL NAME</p>
-    <h3 id="profileStudentName" style="margin-top:6px;">--</h3>
-
-    <p style="color:#94a3b8;font-size:12px;margin-top:18px;">USERNAME</p>
-    <h3 id="profileStudentUsername" style="margin-top:6px;">--</h3>
-
-    <p style="color:#94a3b8;font-size:12px;margin-top:18px;">ACCOUNT STATUS</p>
-    <h3 style="color:#4ade80;margin-top:6px;">APPROVED</h3>
-  </div>
-
-  <button type="button" class="account-action"
-    style="background:#ef4444;color:white;margin-top:20px;"
-    onclick="studentLogout()">
-    Logout
-  </button>
-
-</div>
- 
-    <div id="studentLoginForm" style="display:none;">
-      <h3 class="account-heading">Student Login</h3>
-      <p class="account-description">
-        Enter your username and password.
-      </p>
-
-      <label class="account-label">Username</label>
-      <input id="studentLoginUsername" class="account-input"
-        type="text" placeholder="Enter username">
-
-      <label class="account-label">Password</label>
-      <input id="studentLoginPassword" class="account-input"
-        type="password" placeholder="Enter password">
-
-      <button type="button" class="account-action"
-        onclick="studentLoginSubmit()">
-        Login
-      </button>
-
-      <p class="account-switch"
-        onclick="showStudentForm('register')">
-        Don't have an account? Create one
-      </p>
-    </div>
-
-    <div id="studentRegisterForm" style="display:none;">
-      <h3 class="account-heading">Create Account</h3>
-      <p class="account-description">
-        Register to join GK ARENA competitions.
-      </p>
-
-      <label class="account-label">Full Name</label>
-      <input id="studentFullName" class="account-input"
-        type="text" placeholder="Enter your full name">
-
-      <label class="account-label">Choose Your Username</label>
-      <p class="account-description">
-        Select one of the four available usernames.
-      </p>
-
-      <div id="usernameSuggestions"
-        style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;">
-      </div>
-
-      <button type="button"
-        class="account-action account-secondary"
-        onclick="loadAvailableUsernames()">
-        ↻ Refresh Usernames
-      </button>
-
-      <input type="hidden" id="studentRegisterUsername">
-
-      <label class="account-label">Create Password</label>
-      <input id="studentRegisterPassword" class="account-input"
-        type="password" placeholder="Create your password">
-
-      <button type="button" class="account-action"
-        onclick="studentRegisterSubmit()">
-        Create Account
-      </button>
-
-      <p class="account-switch"
-        onclick="showStudentForm('login')">
-        Already have an account? Login
-      </p>
-    </div>
-
-    <p id="studentAccountMessage" class="account-message"></p>
-
-  </div>
-</section>
-
-</main>
-</div>
-
-<nav class="bottom-nav">
- <button class="nav-btn active" data-view="home" onclick="navigate('home')"><span class="ico">⌂</span>Home</button>
- <button class="nav-btn" data-view="arena" onclick="navigate('arena')"><span class="ico">⚔</span>Arena</button>
- <button class="nav-btn" data-view="practice" onclick="navigate('practice')"><span class="ico">📚</span>Practice</button>
- <button class="nav-btn" data-view="progress" onclick="navigate('progress')"><span class="ico">▥</span>Progress</button>
- <button class="nav-btn" data-view="profile" onclick="navigate('profile')"><span class="ico">♙</span>Profile</button>
-</nav>
-<div class="toast" id="toast"></div>
-<script>
-
-let quizQuestions=[];
-let currentQuestionIndex=0;
-let currentWarTimer=50;  
 function renderQuestion(){
  const content=document.getElementById('quizContent');
 
