@@ -595,10 +595,10 @@ async function selectAnswer(selected) {
     if (isCorrect) {
       quizScore++;
     }
-
-    const selectedButton = isTimeout ? null : document.querySelector(
-      '.answer-option[onclick="selectAnswer(\\'' + selected + '\\')"]'
-    );
+const selectedButton = isTimeout ? null : Array.from(buttons).find(
+  button => button.getAttribute('onclick') === "selectAnswer('" + selected + "')"
+);
+   
 
     if (selectedButton) {
       selectedButton.style.border = isCorrect
