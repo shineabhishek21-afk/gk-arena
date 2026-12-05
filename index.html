@@ -404,9 +404,16 @@ renderArenaWars();
   <h3>Create Student Account</h3>
   <input id="studentFullName" type="text"
    placeholder="Full Name">
-  <select id="studentRegisterUsername">
-  <option value="">Loading usernames...</option>
-</select>
+<div id="usernameSuggestions"
+ style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;">
+</div>
+
+<button type="button"
+ onclick="loadAvailableUsernames()">
+ ↻ Refresh Usernames
+</button>
+
+<input type="hidden" id="studentRegisterUsername">
   <input id="studentRegisterPassword" type="password"
    placeholder="Create Password">
   <button type="button" onclick="studentRegisterSubmit()">
