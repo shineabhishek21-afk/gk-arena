@@ -1237,11 +1237,9 @@ async function studentLogout(){
  sessionStorage.removeItem('gkStudentName');
  sessionStorage.removeItem('gkStudentUsername');
 
- document.getElementById('studentLoggedIn').style.display = 'none';
+document.getElementById('studentLoggedIn').style.display = 'none';
 document.getElementById('studentLoginForm').style.display = 'block';
- document.getElementById('studentLoginForm').style.display = 'none';
- document.getElementById('studentRegisterForm').style.display = 'none';
-
+document.getElementById('studentRegisterForm').style.display = 'none';
  document.getElementById('studentAccountMessage').textContent = 'You have logged out.';
 }  
   
