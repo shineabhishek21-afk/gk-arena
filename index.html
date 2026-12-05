@@ -451,58 +451,105 @@ renderArenaWars();
 </section>
 
 
+
 <section id="profile" class="view">
- <h2 class="page-title">👤 Student Account</h2>
- <p class="page-sub">Login or create your GK ARENA account.</p>
 
- <div class="empty">
-  <div class="empty-icon">🎓</div>
-  <h3>Welcome to GK ARENA</h3>
-  <p>Choose an option to continue.</p>
+  <h2 class="page-title">👤 Student Account</h2>
+  <p class="account-description">
+    Welcome to GK ARENA. Sign in or create your student account to participate in competitions.
+  </p>
 
-  <button type="button" onclick="showStudentForm('login')">
-   Student Login
-  </button>
+  <div class="account-panel">
 
-  <button type="button" onclick="showStudentForm('register')">
-   Create Account
-  </button>
- </div>
+    <div id="studentWelcome">
+      <h3 class="account-heading">Welcome, Student!</h3>
+      <p class="account-description">
+        Your journey to becoming a GK champion starts here.
+      </p>
 
- <div id="studentLoginForm" style="display:none;">
-  <h3>Student Login</h3>
-  <input id="studentLoginUsername" type="text"
-   placeholder="Username">
-  <input id="studentLoginPassword" type="password"
-   placeholder="Password">
-  <button type="button" onclick="studentLoginSubmit()">
-   Login
-  </button>
- </div>
+      <button type="button" class="account-action"
+        onclick="showStudentForm('login')">
+        Student Login
+      </button>
 
- <div id="studentRegisterForm" style="display:none;">
-  <h3>Create Student Account</h3>
-  <input id="studentFullName" type="text"
-   placeholder="Full Name">
-<div id="usernameSuggestions"
- style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;">
-</div>
+      <button type="button" class="account-action account-secondary"
+        onclick="showStudentForm('register')">
+        Create New Account
+      </button>
+    </div>
 
-<button type="button"
- onclick="loadAvailableUsernames()">
- ↻ Refresh Usernames
-</button>
+    <div id="studentLoginForm" style="display:none;">
+      <h3 class="account-heading">Student Login</h3>
+      <p class="account-description">
+        Enter your username and password.
+      </p>
 
-<input type="hidden" id="studentRegisterUsername">
-  <input id="studentRegisterPassword" type="password"
-   placeholder="Create Password">
-  <button type="button" onclick="studentRegisterSubmit()">
-   Register
-  </button>
- </div>
+      <label class="account-label">Username</label>
+      <input id="studentLoginUsername" class="account-input"
+        type="text" placeholder="Enter username">
 
- <p id="studentAccountMessage"></p>
+      <label class="account-label">Password</label>
+      <input id="studentLoginPassword" class="account-input"
+        type="password" placeholder="Enter password">
+
+      <button type="button" class="account-action"
+        onclick="studentLoginSubmit()">
+        Login
+      </button>
+
+      <p class="account-switch"
+        onclick="showStudentForm('register')">
+        Don't have an account? Create one
+      </p>
+    </div>
+
+    <div id="studentRegisterForm" style="display:none;">
+      <h3 class="account-heading">Create Account</h3>
+      <p class="account-description">
+        Register to join GK ARENA competitions.
+      </p>
+
+      <label class="account-label">Full Name</label>
+      <input id="studentFullName" class="account-input"
+        type="text" placeholder="Enter your full name">
+
+      <label class="account-label">Choose Your Username</label>
+      <p class="account-description">
+        Select one of the four available usernames.
+      </p>
+
+      <div id="usernameSuggestions"
+        style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;">
+      </div>
+
+      <button type="button"
+        class="account-action account-secondary"
+        onclick="loadAvailableUsernames()">
+        ↻ Refresh Usernames
+      </button>
+
+      <input type="hidden" id="studentRegisterUsername">
+
+      <label class="account-label">Create Password</label>
+      <input id="studentRegisterPassword" class="account-input"
+        type="password" placeholder="Create your password">
+
+      <button type="button" class="account-action"
+        onclick="studentRegisterSubmit()">
+        Create Account
+      </button>
+
+      <p class="account-switch"
+        onclick="showStudentForm('login')">
+        Already have an account? Login
+      </p>
+    </div>
+
+    <p id="studentAccountMessage" class="account-message"></p>
+
+  </div>
 </section>
+
 </main>
 </div>
 
