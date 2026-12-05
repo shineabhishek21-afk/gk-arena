@@ -872,16 +872,24 @@ const totalAttempted=totalQuestions;
   </div>
  `;
 }  
+
 function navigate(id){
 
  if(id==='progress'){
   renderProgress();
  }
+
  if(id==='profile'){
   showStudentProfile();
-} 
+ }
 
- document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+ if(id==='arena'){
+  renderArenaWars();
+ }
+
+ document.querySelectorAll('.view').forEach(v=>{
+  v.classList.remove('active');
+ });
 
  const target=document.getElementById(id);
  if(target)target.classList.add('active');
@@ -892,6 +900,7 @@ function navigate(id){
 
  window.scrollTo({top:0,behavior:'smooth'});
 }
+
 function showStudentForm(type){
 
  document.getElementById('studentLoginForm').style.display =
