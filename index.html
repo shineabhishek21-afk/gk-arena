@@ -1146,6 +1146,8 @@ function showToast(msg){
  clearTimeout(window.toastTimer);
  window.toastTimer=setTimeout(()=>t.style.display='none',2500);
 }
+  
+</script>
 <section id="quiz" class="view">
  <h2 class="page-title">⚔️ GK ARENA</h2>
  <p class="page-sub" id="quizWarName">Live War</p>
@@ -1229,8 +1231,31 @@ function showToast(msg){
   </div>
 
   <p id="studentAccountMessage" class="account-message"></p>
- </div>
-</section>  
-</script>
+  </div>
+</section>
+
+</main>
+</div>
+
+<nav class="bottom-nav">
+ <button class="nav-btn active" data-view="home" onclick="navigate('home')">
+  <span class="ico">🏠</span>Home
+ </button>
+ <button class="nav-btn" data-view="arena" onclick="navigate('arena')">
+  <span class="ico">⚔️</span>Arena
+ </button>
+ <button class="nav-btn" data-view="practice" onclick="navigate('practice')">
+  <span class="ico">📚</span>Practice
+ </button>
+ <button class="nav-btn" data-view="progress" onclick="navigate('progress')">
+  <span class="ico">📊</span>Progress
+ </button>
+ <button class="nav-btn" data-view="profile" onclick="navigate('profile')">
+  <span class="ico">👤</span>Profile
+ </button>
+</nav>
+
+<div id="toast" class="toast"></div>
+
 </body>
 </html>
