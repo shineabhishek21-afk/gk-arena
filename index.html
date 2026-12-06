@@ -1024,103 +1024,191 @@ renderQuestion();
    </div>`;
  }
 }
-function renderProgress(){
 
- const container=document.getElementById('progress');
- if(!container)return;
+async function renderProgress(){
 
- let history=[];
+ const container = document.getElementById('progress');
+ if(!container) return;
 
- try{
-  history=JSON.parse(localStorage.getItem('gkArenaResults')||'[]');
- }catch(e){
-  history=[];
- }
+ const token = sessionStorage.getItem('gkStudentToken');
 
- const totalWars=history.length;
-
- if(totalWars===0){
+ if(!token){
+  container.innerHTML = `
+   <h2 class="page-title">📊 My Progress</h2>
+   <p class="page-sub">Please log in to view your official War history.</p>
+  `;
   return;
  }
 
- const totalCorrect=history.reduce((sum,r)=>sum+Number(r.score||0),0);
- const totalQuestions=history.reduce((sum,r)=>sum+Number(r.total||0),0);
- const averageAccuracy=totalQuestions>0
-  ?Math.round((totalCorrect/totalQuestions)*100):0;
-const totalWrong=history.reduce((sum,r)=>sum+Number(r.wrong||0),0);
-
-const bestAccuracy=Math.max(...history.map(r=>Number(r.accuracy||0)));
-
-const totalAttempted=totalQuestions;
- container.innerHTML=`
+ container.innerHTML = `
   <h2 class="page-title">📊 My Progress</h2>
-  <p class="page-sub">Your personal learning and performance dashboard.</p>
-
-  <div class="quick-grid" style="margin-bottom:20px">
-
-   <div class="quick">
-    <div class="quick-icon">⚔️</div>
-    <h3>${totalWars}</h3>
-    <p>Wars Completed</p>
-   </div>
-
-   <div class="quick">
-    <div class="quick-icon">🎯</div>
-    <h3>${averageAccuracy}%</h3>
-    <p>Overall Accuracy</p>
-   </div>
-
-   <div class="quick">
-    <div class="quick-icon">📝</div>
-    <h3>${totalAttempted}</h3>
-    <p>Questions Attempted</p>
-   </div>
-
-   <div class="quick">
-    <div class="quick-icon">✅</div>
-    <h3>${totalCorrect}</h3>
-    <p>Total Correct Answers</p>
-   </div>
-
-   <div class="quick">
-    <div class="quick-icon">🏆</div>
-    <h3>${bestAccuracy}%</h3>
-    <p>Best War Accuracy</p>
-   </div>
-
-  </div>
-  <div class="section-head">
-   <h2>📜 War History</h2>
-   <span>${totalWars} Results</span>
-  </div>
-
-  <div class="subject-list">
-
-   ${[...history].reverse().map(r=>`
-    <div class="quick">
-
-     <h3>${r.warName||'Completed War'}</h3>
-
-     <p style="margin-top:10px">
-      Score: ${r.score}/${r.total}
-     </p>
-
-     <p>Accuracy: ${r.accuracy}%</p>
-
-     <p>Correct: ${r.score} | Wrong: ${r.wrong}</p>
-
-     <p>Time: ${r.formattedTime||'--'}</p>
-
-     <p style="margin-top:8px;color:#94a3b8">
-      ${r.completedAt||''}
-     </p>
-
-    </div>
-   `).join('')}
-
-  </div>
+  <p class="page-sub">Loading your official results...</p>
  `;
-}  
+
+ try{
+
+  const response = await fetch(API_URL,{
+   method:'POST',
+   headers:{
+    'Content-Type':'text/plain;charset=utf-8'
+   },
+   body:JSON.stringify({
+    action:'getStudentWarHistory',
+    token:token
+   })
+  });
+
+  const data = await response.json();
+
+  if(!data.success){
+
+   container.innerHTML = `
+    <h2 class="page-title">📊 My Progress</h2>
+    <p class="page-sub">
+     ${data.message || 'Unable to load your progress.'}
+    </p>
+   `;
+   return;
+  }
+
+  const history = data.history || [];
+  const totalWars = history.length;
+
+  if(totalWars === 0){
+   container.innerHTML = `
+    <h2 class="page-title">📊 My Progress</h2>
+    <p class="page-sub">Your personal learning and performance dashboard.</p>
+    <div class="quick">
+     <h3>No official War results yet</h3>
+     <p>Complete a Live War to see your progress here.</p>
+    </div>
+   `;
+   return;
+  }
+
+  const totalCorrect = history.reduce(
+   (sum,r)=>sum+Number(r.score||0),0
+  );
+
+  const totalQuestions = history.reduce(
+   (sum,r)=>sum+Number(r.total||0),0
+  );
+
+  const totalWrong = history.reduce(
+   (sum,r)=>sum+Number(r.wrong||0),0
+  );
+
+  const averageAccuracy = totalQuestions > 0
+   ? Math.round((totalCorrect/totalQuestions)*100)
+   : 0;
+
+  const bestAccuracy = Math.max(
+   ...history.map(r=>Number(r.accuracy||0))
+  );
+
+  function formatWarTime(seconds){
+   seconds = Number(seconds)||0;
+   const minutes = Math.floor(seconds/60);
+   const remainingSeconds = seconds%60;
+   return minutes+'m '+remainingSeconds+'s';
+  }
+
+  function safeText(value){
+   return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+   })[char]);
+  }
+
+  container.innerHTML = `
+   <h2 class="page-title">📊 My Progress</h2>
+   <p class="page-sub">Your personal learning and performance dashboard.</p>
+
+   <div class="quick-grid" style="margin-bottom:20px">
+
+    <div class="quick">
+     <div class="quick-icon">⚔️</div>
+     <h3>${totalWars}</h3>
+     <p>Wars Completed</p>
+    </div>
+
+    <div class="quick">
+     <div class="quick-icon">🎯</div>
+     <h3>${averageAccuracy}%</h3>
+     <p>Overall Accuracy</p>
+    </div>
+
+    <div class="quick">
+     <div class="quick-icon">📝</div>
+     <h3>${totalQuestions}</h3>
+     <p>Questions Attempted</p>
+    </div>
+
+    <div class="quick">
+     <div class="quick-icon">✅</div>
+     <h3>${totalCorrect}</h3>
+     <p>Total Correct Answers</p>
+    </div>
+
+    <div class="quick">
+     <div class="quick-icon">🏆</div>
+     <h3>${bestAccuracy}%</h3>
+     <p>Best War Accuracy</p>
+    </div>
+
+   </div>
+
+   <div class="section-head">
+    <h2>📜 War History</h2>
+    <span>${totalWars} Results</span>
+   </div>
+
+   <div class="subject-list">
+
+    ${history.map(r=>`
+     <div class="quick">
+
+      <h3>${safeText(r.warName || 'Completed War')}</h3>
+
+      <p style="margin-top:10px">
+       ${safeText(r.subject || '')}
+       ${r.topic ? ' • '+safeText(r.topic) : ''}
+      </p>
+
+      <p>Score: ${Number(r.score)||0}/${Number(r.total)||0}</p>
+
+      <p>Accuracy: ${Number(r.accuracy)||0}%</p>
+
+      <p>Correct: ${Number(r.score)||0} | Wrong: ${Number(r.wrong)||0}</p>
+
+      <p>Time: ${formatWarTime(r.timeTaken)}</p>
+
+      <p style="margin-top:8px;color:#94a3b8">
+       ${safeText(r.completedAt || '')}
+      </p>
+
+     </div>
+    `).join('')}
+
+   </div>
+  `;
+
+ }catch(error){
+
+  console.error('Progress loading error:',error);
+
+  container.innerHTML = `
+   <h2 class="page-title">📊 My Progress</h2>
+   <p class="page-sub">
+    Could not connect to the server. Please check your internet connection and try again.
+   </p>
+  `;
+ }
+}
+
 
 function navigate(id){
 
