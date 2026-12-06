@@ -1923,6 +1923,206 @@ function closeWarRankings() {
  document.getElementById('warRankingsPanel').style.display = 'none';
  document.getElementById('arenaWars').style.display = 'block';
 }  
+function escapeWarReviewText(value) {
+ return String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[char]));
+}
+
+async function loadWarReview(warId) {
+ const panel = document.getElementById('warReviewPanel');
+ const overview = document.getElementById('progressOverview');
+ const token = sessionStorage.getItem('gkStudentToken');
+
+ if (!panel || !token) {
+  showToast('Please login again to review this War.');
+  return;
+ }
+
+ if (overview) overview.style.display = 'none';
+
+ panel.style.display = 'block';
+ panel.innerHTML = `
+  <div class="empty">
+   <div class="empty-icon">⏳</div>
+   <h3>Loading War Review...</h3>
+   <p>Please wait.</p>
+  </div>`;
+
+ try {
+  const response = await fetch(API_URL, {
+   method: 'POST',
+   headers: {
+    'Content-Type': 'text/plain;charset=utf-8'
+   },
+   body: JSON.stringify({
+    action: 'getStudentWarReview',
+    token: token,
+    warId: warId
+   })
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+   throw new Error(result.message || 'Unable to load War review.');
+  }
+
+  const questions = result.review || [];
+
+  if (!questions.length) {
+   panel.innerHTML = `
+    <div class="empty">
+     <div class="empty-icon">📝</div>
+     <h3>No Review Questions Found</h3>
+     <p>There are no saved questions available for this War.</p>
+    </div>`;
+   return;
+  }
+
+  panel.innerHTML = `
+   <button onclick="closeWarReview()"
+    style="padding:10px 16px;border:1px solid #26354c;border-radius:12px;background:#172238;color:#f1f5f9;margin-bottom:16px">
+    ← Back to War History
+   </button>
+
+   <h2 class="page-title">📖 War Review</h2>
+   <p class="page-sub">
+    Review your answers and understand the correct answers.
+   </p>
+
+   <div id="warReviewQuestions"></div>
+  `;
+
+  const list = document.getElementById('warReviewQuestions');
+
+  questions.forEach(q => {
+   const card = document.createElement('div');
+   card.className = 'quick';
+   card.style.marginBottom = '14px';
+
+   const heading = document.createElement('h3');
+   heading.textContent = 'Question ' + q.questionNo;
+   heading.style.marginBottom = '12px';
+
+   const question = document.createElement('p');
+   question.textContent = q.question || '';
+   question.style.fontSize = '15px';
+   question.style.lineHeight = '1.7';
+   question.style.marginBottom = '16px';
+
+   card.append(heading, question);
+
+   const options = [
+    ['A', q.optionA],
+    ['B', q.optionB],
+    ['C', q.optionC],
+    ['D', q.optionD]
+   ];
+
+   options.forEach(([letter, value]) => {
+    const option = document.createElement('div');
+
+    option.textContent = letter + '. ' + (value || '');
+    option.style.padding = '12px';
+    option.style.marginBottom = '9px';
+    option.style.border = '1px solid #26354c';
+    option.style.borderRadius = '12px';
+    option.style.background = '#172238';
+    option.style.color = '#f1f5f9';
+
+    const correct = String(q.correctAnswer || '')
+     .trim().toUpperCase();
+
+    const selected = String(q.selectedAnswer || '')
+     .trim().toUpperCase();
+
+    if (letter === correct) {
+     option.style.border = '2px solid #22c55e';
+     option.style.background = '#153c2a';
+    } else if (letter === selected) {
+     option.style.border = '2px solid #ef4444';
+     option.style.background = '#3b1c25';
+    }
+
+    card.appendChild(option);
+   });
+
+   const selectedAnswer = document.createElement('p');
+   selectedAnswer.style.marginTop = '13px';
+   selectedAnswer.style.fontSize = '13px';
+   selectedAnswer.style.color = '#cbd5e1';
+
+   selectedAnswer.textContent =
+    'Your Answer: ' +
+    (q.selectedAnswer || 'Not answered');
+
+   const correctAnswer = document.createElement('p');
+   correctAnswer.style.marginTop = '7px';
+   correctAnswer.style.fontSize = '13px';
+   correctAnswer.style.color = '#4ade80';
+
+   correctAnswer.textContent =
+    'Correct Answer: ' + (q.correctAnswer || '');
+
+   const explanation = document.createElement('p');
+   explanation.style.marginTop = '12px';
+   explanation.style.padding = '13px';
+   explanation.style.background = '#0b1220';
+   explanation.style.borderRadius = '12px';
+   explanation.style.color = '#cbd5e1';
+   explanation.style.fontSize = '13px';
+   explanation.style.lineHeight = '1.6';
+
+   explanation.textContent =
+    'Explanation: ' +
+    (q.explanation || 'No explanation available.');
+
+   card.append(
+    selectedAnswer,
+    correctAnswer,
+    explanation
+   );
+
+   list.appendChild(card);
+  });
+
+  window.scrollTo({top: 0, behavior: 'smooth'});
+
+ } catch (error) {
+  panel.innerHTML = `
+   <div class="empty">
+    <div class="empty-icon">⚠️</div>
+    <h3>Could Not Load Review</h3>
+    <p>${escapeWarReviewText(error.message)}</p>
+
+    <button onclick="closeWarReview()"
+     style="margin-top:18px;padding:12px 18px;border:0;border-radius:12px;background:#60a5fa;color:#0b1220;font-weight:bold">
+     ← Back to War History
+    </button>
+   </div>`;
+ }
+}
+
+function closeWarReview() {
+ const panel = document.getElementById('warReviewPanel');
+ const overview = document.getElementById('progressOverview');
+
+ if (panel) {
+  panel.style.display = 'none';
+  panel.innerHTML = '';
+ }
+
+ if (overview) {
+  overview.style.display = 'block';
+ }
+
+ window.scrollTo({top: 0, behavior: 'smooth'});
+}  
 </script>
 <section id="quiz" class="view">
  <h2 class="page-title">⚔️ GK ARENA</h2>
