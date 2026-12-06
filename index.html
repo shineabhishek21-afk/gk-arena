@@ -1764,7 +1764,75 @@ function showToast(msg){
  clearTimeout(window.toastTimer);
  window.toastTimer=setTimeout(()=>t.style.display='none',2500);
 }
-  
+async function loadWarRankings(warId, warName) {
+ const arenaWars = document.getElementById('arenaWars');
+ const panel = document.getElementById('warRankingsPanel');
+ const list = document.getElementById('warRankingsList');
+ const title = document.getElementById('rankingsWarName');
+
+ if (!panel || !list || !arenaWars) return;
+
+ arenaWars.style.display = 'none';
+ panel.style.display = 'block';
+ title.textContent = warName + ' — Official Rankings';
+ list.innerHTML = '<p>Loading rankings...</p>';
+
+ try {
+  const response = await fetch(
+   API_URL + '?action=getWarRankings&warId=' + encodeURIComponent(warId)
+  );
+
+  const data = await response.json();
+
+  if (!data.success) {
+   throw new Error(data.message || 'Unable to load rankings.');
+  }
+
+  if (!data.rankings || data.rankings.length === 0) {
+   list.innerHTML = '<p>No official results yet.</p>';
+   return;
+  }
+
+  list.innerHTML = '';
+
+  data.rankings.forEach(function(student) {
+   const card = document.createElement('div');
+   card.className = 'quick';
+   card.style.marginBottom = '12px';
+
+   const rank = document.createElement('h3');
+   rank.textContent =
+    (student.rank === 1 ? '🥇 ' :
+     student.rank === 2 ? '🥈 ' :
+     student.rank === 3 ? '🥉 ' : '🏅 ') +
+    'Rank #' + student.rank;
+
+   const name = document.createElement('p');
+   name.textContent = student.studentName;
+
+   const score = document.createElement('p');
+   score.textContent =
+    'Score: ' + student.score + '/' + student.total +
+    ' | Accuracy: ' + student.accuracy + '%';
+
+   const time = document.createElement('p');
+   const minutes = Math.floor(student.timeTaken / 60);
+   const seconds = student.timeTaken % 60;
+   time.textContent = 'Time: ' + minutes + 'm ' + seconds + 's';
+
+   card.append(rank, name, score, time);
+   list.append(card);
+  });
+
+ } catch (error) {
+  list.textContent = 'Error loading rankings: ' + error.message;
+ }
+}
+
+function closeWarRankings() {
+ document.getElementById('warRankingsPanel').style.display = 'none';
+ document.getElementById('arenaWars').style.display = 'block';
+}  
 </script>
 <section id="quiz" class="view">
  <h2 class="page-title">⚔️ GK ARENA</h2>
