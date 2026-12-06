@@ -683,146 +683,249 @@ function nextQuestion(){
 }
 
 
-function showWarResults(){
- const content=document.getElementById('quizContent');
+async function showWarResults() {
+ const content = document.getElementById('quizContent');
 
- const total=quizQuestions.length;
- const correct=quizScore;
- const wrong=total-correct;
- const accuracy=total>0?Math.round((correct/total)*100):0;
-
- quizTimeTaken=Math.floor((Date.now()-quizStartTime)/1000);
-
- const minutes=Math.floor(quizTimeTaken/60);
- const seconds=quizTimeTaken%60;
-
- const formattedTime=minutes+"m "+seconds+"s";
-
- const completedResult = {
-  warName: document.getElementById('quizWarName').textContent,
-  score: correct,
-  total: total,
-  wrong: wrong,
-  accuracy: accuracy,
-  timeTaken: quizTimeTaken,
-  formattedTime: formattedTime,
-  completedAt: new Date().toLocaleString()
- };
-
- let warHistory = JSON.parse(localStorage.getItem('gkArenaResults')) || [];
-
- warHistory.push(completedResult);
-
- localStorage.setItem('gkArenaResults', JSON.stringify(warHistory));
-
- content.innerHTML=`
-  <div style="background:#111c2e;border:1px solid #26354c;border-radius:22px;padding:24px;text-align:center">
-
-   <div style="font-size:55px;margin-bottom:12px">🏆</div>
-
-   <h2 style="font-size:26px;margin-bottom:8px">War Completed!</h2>
-
-   <p style="color:#94a3b8;margin-bottom:24px">
-    Great job completing the Arena War.
-   </p>
-
-   <p id="practiceTransferStatus" style="font-size:13px;color:#94a3b8;margin-bottom:18px">
-    ⏳ Adding questions to Practice...
-   </p>
-
-   <div style="background:#172238;border-radius:18px;padding:22px;margin-bottom:20px">
-
-    <p style="color:#94a3b8;font-size:14px">YOUR FINAL SCORE</p>
-
-    <h1 style="font-size:42px;color:#60a5fa;margin:10px 0">
-     ${correct} / ${total}
-    </h1>
-
-    <p style="font-size:17px;color:#e2e8f0">
-     ${accuracy}% Accuracy
-    </p>
-
-   </div>
-
-   <div style="background:#172238;border:1px solid #26354c;border-radius:16px;padding:16px;margin-bottom:20px">
-    <p style="color:#94a3b8;font-size:13px">⏱️ TOTAL TIME TAKEN</p>
-    <h2 style="color:#fbbf24;font-size:25px;margin-top:8px">${formattedTime}</h2>
-   </div>
-
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
-
-    <div style="background:#153c2a;border:1px solid #22c55e;border-radius:16px;padding:18px">
-     <h2 style="color:#4ade80;font-size:28px">${correct}</h2>
-     <p style="color:#cbd5e1">Correct</p>
-    </div>
-
-    <div style="background:#3b1c25;border:1px solid #ef4444;border-radius:16px;padding:18px">
-     <h2 style="color:#f87171;font-size:28px">${wrong}</h2>
-     <p style="color:#cbd5e1">Wrong</p>
-    </div>
-
-   </div>
-
-   <button onclick="retryWar()" style="width:100%;padding:15px;border:0;border-radius:14px;background:#60a5fa;color:#0b1220;font-weight:bold;font-size:16px;margin-bottom:12px">
-    ↻ Retry War
-   </button>
-
-   <button onclick="navigate('arena')" style="width:100%;padding:15px;border:1px solid #26354c;border-radius:14px;background:#172238;color:#f1f5f9;font-weight:bold;font-size:16px">
-    ← Back to Arena
-   </button>
-
-  </div>
- `;
-
- // Make completed War questions available in Practice
- const completedWarId = quizQuestions.length > 0
-  ? quizQuestions[0].warId
-  : "";
-
- const studentToken = sessionStorage.getItem('gkStudentToken');
-
- if(!completedWarId || !studentToken){
-  document.getElementById('practiceTransferStatus').textContent =
-   '⚠️ Could not add questions to Practice. Please login again.';
+ if (!content || !quizQuestions.length) {
+  showToast('War result information is missing.');
   return;
  }
 
- fetch(API_URL,{
-  method:'POST',
-  headers:{
-   'Content-Type':'text/plain;charset=utf-8'
-  },
-  body:JSON.stringify({
-   action:'makeWarAvailableForPractice',
-   token:studentToken,
-   warId:completedWarId
-  })
- })
- .then(response=>response.json())
- .then(result=>{
-  const status=document.getElementById('practiceTransferStatus');
+ // Keep the original completion time when retrying a save
+ if (quizTimeTaken <= 0) {
+  quizTimeTaken = Math.floor((Date.now() - quizStartTime) / 1000);
+ }
 
-  if(!status)return;
+ const completedWarId = quizQuestions[0].warId;
+ const studentToken = sessionStorage.getItem('gkStudentToken');
+ const studentId = sessionStorage.getItem('gkStudentId');
 
-  if(result.success){
-   status.textContent='✅ War questions are now available in Practice!';
-   status.style.color='#4ade80';
-  }else{
-   status.textContent='⚠️ Practice update: '+(result.message||'Please try again later.');
-   status.style.color='#fbbf24';
+ if (!completedWarId || !studentToken) {
+  content.innerHTML = `
+   <div class="empty">
+    <div class="empty-icon">⚠️</div>
+    <h3>Unable to Save Result</h3>
+    <p>War ID or student login information is missing. Please login again.</p>
+    <button onclick="navigate('arena')"
+     style="margin-top:18px;padding:13px 20px;border:0;border-radius:12px;background:#60a5fa;color:#0b1220;font-weight:bold">
+     Back to Arena
+    </button>
+   </div>`;
+  return;
+ }
+
+ content.innerHTML = `
+  <div class="empty">
+   <div class="empty-icon">⏳</div>
+   <h3>Saving Your Official Result...</h3>
+   <p>Please wait. Do not close this screen.</p>
+  </div>`;
+
+ try {
+  // 1. Save the official result in the backend
+  const response = await fetch(API_URL, {
+   method: 'POST',
+   headers: {
+    'Content-Type': 'text/plain;charset=utf-8'
+   },
+   body: JSON.stringify({
+    action: 'finalizeWarResult',
+    token: studentToken,
+    warId: completedWarId,
+    timeTaken: quizTimeTaken
+   })
+  });
+
+  const result = await response.json();
+
+  if (!result.success || !result.result) {
+   throw new Error(result.message || 'Official result could not be saved.');
   }
- })
- .catch(error=>{
-  console.error('Practice transfer error:',error);
 
-  const status=document.getElementById('practiceTransferStatus');
+  // 2. Use the official score returned by the backend
+  const official = result.result;
 
-  if(status){
-   status.textContent='⚠️ Could not update Practice. Please try again later.';
-   status.style.color='#fbbf24';
+  const correct = Number(official.score);
+  const total = Number(official.total);
+  const wrong = Number(official.wrong);
+  const accuracy = Number(official.accuracy);
+  const savedTime = Number(official.timeTaken);
+
+  const minutes = Math.floor(savedTime / 60);
+  const seconds = savedTime % 60;
+  const formattedTime = minutes + 'm ' + seconds + 's';
+
+  const completedResult = {
+   warId: completedWarId,
+   studentId: studentId,
+   warName: document.getElementById('quizWarName').textContent,
+   score: correct,
+   total: total,
+   wrong: wrong,
+   accuracy: accuracy,
+   timeTaken: savedTime,
+   formattedTime: formattedTime,
+   completedAt: new Date().toLocaleString()
+  };
+
+  // 3. Keep local history without duplicate entries
+  try {
+   let warHistory = JSON.parse(
+    localStorage.getItem('gkArenaResults') || '[]'
+   );
+
+   if (!Array.isArray(warHistory)) {
+    warHistory = [];
+   }
+
+   const alreadyInHistory = warHistory.some(item =>
+    item.warId === completedWarId &&
+    item.studentId === studentId
+   );
+
+   if (!alreadyInHistory) {
+    warHistory.push(completedResult);
+    localStorage.setItem(
+     'gkArenaResults',
+     JSON.stringify(warHistory)
+    );
+   }
+  } catch (storageError) {
+   console.error('Local history error:', storageError);
   }
- });
+
+  // 4. Display the official result
+  content.innerHTML = `
+   <div style="background:#111c2e;border:1px solid #26354c;border-radius:22px;padding:24px;text-align:center">
+
+    <div style="font-size:55px;margin-bottom:12px">🏆</div>
+
+    <h2 style="font-size:26px;margin-bottom:8px">War Completed!</h2>
+
+    <p style="color:#94a3b8;margin-bottom:12px">
+     Your official competition result has been saved.
+    </p>
+
+    <p style="color:#4ade80;font-size:13px;font-weight:bold;margin-bottom:22px">
+     ${result.alreadySaved ? '✓ Official Result Already Saved' : '✓ Official Result Saved'}
+    </p>
+
+    <p id="practiceTransferStatus" style="font-size:13px;color:#94a3b8;margin-bottom:18px">
+     ⏳ Adding questions to Practice...
+    </p>
+
+    <div style="background:#172238;border-radius:18px;padding:22px;margin-bottom:20px">
+
+     <p style="color:#94a3b8;font-size:14px">YOUR OFFICIAL SCORE</p>
+
+     <h1 style="font-size:42px;color:#60a5fa;margin:10px 0">
+      ${correct} / ${total}
+     </h1>
+
+     <p style="font-size:17px;color:#e2e8f0">
+      ${accuracy}% Accuracy
+     </p>
+
+    </div>
+
+    <div style="background:#172238;border:1px solid #26354c;border-radius:16px;padding:16px;margin-bottom:20px">
+     <p style="color:#94a3b8;font-size:13px">⏱️ TOTAL TIME TAKEN</p>
+     <h2 style="color:#fbbf24;font-size:25px;margin-top:8px">${formattedTime}</h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+
+     <div style="background:#153c2a;border:1px solid #22c55e;border-radius:16px;padding:18px">
+      <h2 style="color:#4ade80;font-size:28px">${correct}</h2>
+      <p style="color:#cbd5e1">Correct</p>
+     </div>
+
+     <div style="background:#3b1c25;border:1px solid #ef4444;border-radius:16px;padding:18px">
+      <h2 style="color:#f87171;font-size:28px">${wrong}</h2>
+      <p style="color:#cbd5e1">Wrong</p>
+     </div>
+
+    </div>
+
+    <button onclick="navigate('practice')"
+     style="width:100%;padding:15px;border:0;border-radius:14px;background:#60a5fa;color:#0b1220;font-weight:bold;font-size:16px;margin-bottom:12px">
+     📚 Go to Practice
+    </button>
+
+    <button onclick="navigate('arena')"
+     style="width:100%;padding:15px;border:1px solid #26354c;border-radius:14px;background:#172238;color:#f1f5f9;font-weight:bold;font-size:16px">
+     ← Back to Arena
+    </button>
+
+   </div>
+  `;
+
+  // 5. Make completed War questions available in Practice
+  try {
+   const practiceResponse = await fetch(API_URL, {
+    method: 'POST',
+    headers: {
+     'Content-Type': 'text/plain;charset=utf-8'
+    },
+    body: JSON.stringify({
+     action: 'makeWarAvailableForPractice',
+     token: studentToken,
+     warId: completedWarId
+    })
+   });
+
+   const practiceResult = await practiceResponse.json();
+
+   const status = document.getElementById('practiceTransferStatus');
+
+   if (status) {
+    if (practiceResult.success) {
+     status.textContent = '✅ War questions are now available in Practice!';
+     status.style.color = '#4ade80';
+    } else {
+     status.textContent = '⚠️ Practice update: ' +
+      (practiceResult.message || 'Please try again later.');
+     status.style.color = '#fbbf24';
+    }
+   }
+
+  } catch (practiceError) {
+   console.error('Practice transfer error:', practiceError);
+
+   const status = document.getElementById('practiceTransferStatus');
+
+   if (status) {
+    status.textContent = '⚠️ Could not update Practice. Please try again later.';
+    status.style.color = '#fbbf24';
+   }
+  }
+
+ } catch (error) {
+  console.error('Official result saving error:', error);
+
+  content.innerHTML = `
+   <div class="empty">
+    <div class="empty-icon">⚠️</div>
+    <h3>Result Could Not Be Saved</h3>
+    <p>${error.message}</p>
+    <p style="margin-top:12px;color:#94a3b8">
+     Your saved answers have not been deleted. Please retry saving your result.
+    </p>
+
+    <button onclick="showWarResults()"
+     style="width:100%;margin-top:20px;padding:14px;border:0;border-radius:12px;background:#60a5fa;color:#0b1220;font-weight:bold">
+     ↻ Retry Saving Result
+    </button>
+
+    <button onclick="navigate('arena')"
+     style="width:100%;margin-top:12px;padding:14px;border:1px solid #26354c;border-radius:12px;background:#172238;color:#f1f5f9;font-weight:bold">
+     ← Back to Arena
+    </button>
+   </div>`;
+ }
 }
+
+
 
 
 function retryWar(){
