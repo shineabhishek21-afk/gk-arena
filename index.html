@@ -459,8 +459,21 @@ async function renderArenaWars(){
    startBtn.onclick=function(){
     startWar(war);
    };
+const rankBtn=document.createElement('button');
+rankBtn.textContent='🏆 View Rankings';
+rankBtn.style.marginTop='10px';
+rankBtn.style.width='100%';
+rankBtn.style.padding='13px';
+rankBtn.style.border='1px solid #d6a72b';
+rankBtn.style.borderRadius='12px';
+rankBtn.style.background='#172238';
+rankBtn.style.color='#fbbf24';
+rankBtn.style.fontWeight='bold';
 
-   content.append(pill,title,details,instructions,startBtn);
+rankBtn.onclick=function(){
+ loadWarRankings(war.warId, war.name||'Live War');
+};
+   content.append(pill,title,details,instructions,startBtn,rankBtn);
    card.append(content);
    container.append(card);
 
