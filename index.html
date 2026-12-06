@@ -1025,6 +1025,7 @@ renderQuestion();
  }
 }
 
+
 async function renderProgress(){
 
  const container = document.getElementById('progress');
@@ -1049,9 +1050,7 @@ async function renderProgress(){
 
   const response = await fetch(API_URL,{
    method:'POST',
-   headers:{
-    'Content-Type':'text/plain;charset=utf-8'
-   },
+   headers:{'Content-Type':'text/plain;charset=utf-8'},
    body:JSON.stringify({
     action:'getStudentWarHistory',
     token:token
@@ -1061,14 +1060,7 @@ async function renderProgress(){
   const data = await response.json();
 
   if(!data.success){
-
-   container.innerHTML = `
-    <h2 class="page-title">📊 My Progress</h2>
-    <p class="page-sub">
-     ${data.message || 'Unable to load your progress.'}
-    </p>
-   `;
-   return;
+   throw new Error(data.message || 'Unable to load progress.');
   }
 
   const history = data.history || [];
@@ -1081,8 +1073,7 @@ async function renderProgress(){
     <div class="quick">
      <h3>No official War results yet</h3>
      <p>Complete a Live War to see your progress here.</p>
-    </div>
-   `;
+    </div>`;
    return;
   }
 
@@ -1094,12 +1085,8 @@ async function renderProgress(){
    (sum,r)=>sum+Number(r.total||0),0
   );
 
-  const totalWrong = history.reduce(
-   (sum,r)=>sum+Number(r.wrong||0),0
-  );
-
-  const averageAccuracy = totalQuestions > 0
-   ? Math.round((totalCorrect/totalQuestions)*100)
+  const averageAccuracy = totalQuestions
+   ? Math.round(totalCorrect/totalQuestions*100)
    : 0;
 
   const bestAccuracy = Math.max(
@@ -1108,9 +1095,7 @@ async function renderProgress(){
 
   function formatWarTime(seconds){
    seconds = Number(seconds)||0;
-   const minutes = Math.floor(seconds/60);
-   const remainingSeconds = seconds%60;
-   return minutes+'m '+remainingSeconds+'s';
+   return Math.floor(seconds/60)+'m '+seconds%60+'s';
   }
 
   function safeText(value){
@@ -1124,77 +1109,93 @@ async function renderProgress(){
   }
 
   container.innerHTML = `
-   <h2 class="page-title">📊 My Progress</h2>
-   <p class="page-sub">Your personal learning and performance dashboard.</p>
+   <div id="progressOverview">
 
-   <div class="quick-grid" style="margin-bottom:20px">
+    <h2 class="page-title">📊 My Progress</h2>
+    <p class="page-sub">Your personal learning and performance dashboard.</p>
 
-    <div class="quick">
-     <div class="quick-icon">⚔️</div>
-     <h3>${totalWars}</h3>
-     <p>Wars Completed</p>
-    </div>
+    <div class="quick-grid" style="margin-bottom:20px">
 
-    <div class="quick">
-     <div class="quick-icon">🎯</div>
-     <h3>${averageAccuracy}%</h3>
-     <p>Overall Accuracy</p>
-    </div>
-
-    <div class="quick">
-     <div class="quick-icon">📝</div>
-     <h3>${totalQuestions}</h3>
-     <p>Questions Attempted</p>
-    </div>
-
-    <div class="quick">
-     <div class="quick-icon">✅</div>
-     <h3>${totalCorrect}</h3>
-     <p>Total Correct Answers</p>
-    </div>
-
-    <div class="quick">
-     <div class="quick-icon">🏆</div>
-     <h3>${bestAccuracy}%</h3>
-     <p>Best War Accuracy</p>
-    </div>
-
-   </div>
-
-   <div class="section-head">
-    <h2>📜 War History</h2>
-    <span>${totalWars} Results</span>
-   </div>
-
-   <div class="subject-list">
-
-    ${history.map(r=>`
      <div class="quick">
-
-      <h3>${safeText(r.warName || 'Completed War')}</h3>
-
-      <p style="margin-top:10px">
-       ${safeText(r.subject || '')}
-       ${r.topic ? ' • '+safeText(r.topic) : ''}
-      </p>
-
-      <p>Score: ${Number(r.score)||0}/${Number(r.total)||0}</p>
-
-      <p>Accuracy: ${Number(r.accuracy)||0}%</p>
-
-      <p>Correct: ${Number(r.score)||0} | Wrong: ${Number(r.wrong)||0}</p>
-
-      <p>Time: ${formatWarTime(r.timeTaken)}</p>
-
-      <p style="margin-top:8px;color:#94a3b8">
-       ${safeText(r.completedAt || '')}
-      </p>
-
+      <div class="quick-icon">⚔️</div>
+      <h3>${totalWars}</h3>
+      <p>Wars Completed</p>
      </div>
-    `).join('')}
 
+     <div class="quick">
+      <div class="quick-icon">🎯</div>
+      <h3>${averageAccuracy}%</h3>
+      <p>Overall Accuracy</p>
+     </div>
+
+     <div class="quick">
+      <div class="quick-icon">📝</div>
+      <h3>${totalQuestions}</h3>
+      <p>Questions Attempted</p>
+     </div>
+
+     <div class="quick">
+      <div class="quick-icon">✅</div>
+      <h3>${totalCorrect}</h3>
+      <p>Total Correct Answers</p>
+     </div>
+
+     <div class="quick">
+      <div class="quick-icon">🏆</div>
+      <h3>${bestAccuracy}%</h3>
+      <p>Best War Accuracy</p>
+     </div>
+
+    </div>
+
+    <div class="section-head">
+     <h2>📜 War History</h2>
+     <span>${totalWars} Results</span>
+    </div>
+
+    <div class="subject-list">
+
+     ${history.map(r=>`
+      <div class="quick">
+
+       <h3>${safeText(r.warName || 'Completed War')}</h3>
+
+       <p style="margin-top:10px">
+        ${safeText(r.subject || '')}
+        ${r.topic ? ' • '+safeText(r.topic) : ''}
+       </p>
+
+       <p>Score: ${Number(r.score)||0}/${Number(r.total)||0}</p>
+       <p>Accuracy: ${Number(r.accuracy)||0}%</p>
+       <p>Correct: ${Number(r.score)||0} | Wrong: ${Number(r.wrong)||0}</p>
+       <p>Time: ${formatWarTime(r.timeTaken)}</p>
+
+       <p style="margin-top:8px;color:#94a3b8">
+        ${safeText(r.completedAt || '')}
+       </p>
+
+       <button
+        class="account-action"
+        style="margin-top:15px"
+        data-review-war="${safeText(r.warId)}">
+        📖 Review War
+       </button>
+
+      </div>
+     `).join('')}
+
+    </div>
    </div>
+
+   <div id="warReviewPanel" style="display:none;margin-top:15px"></div>
   `;
+
+  // Connect each Review War button
+  container.querySelectorAll('[data-review-war]').forEach(button=>{
+   button.addEventListener('click',function(){
+    loadWarReview(this.dataset.reviewWar);
+   });
+  });
 
  }catch(error){
 
@@ -1203,11 +1204,12 @@ async function renderProgress(){
   container.innerHTML = `
    <h2 class="page-title">📊 My Progress</h2>
    <p class="page-sub">
-    Could not connect to the server. Please check your internet connection and try again.
+    ${safeText(error.message || 'Could not connect to the server.')}
    </p>
   `;
  }
 }
+
 
 
 function navigate(id){
