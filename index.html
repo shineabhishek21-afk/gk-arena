@@ -1513,6 +1513,7 @@ function practiceEscape(value) {
   "'":'&#39;'
  }[char]));
 }
+
 async function loadStudentPracticeWars() {
 
   const list = document.getElementById('completedWarsList');
@@ -1595,23 +1596,50 @@ async function loadStudentPracticeWars() {
           ${Number(war.questionCount) || 0} Questions
         </p>
 
-        <button class="student-practice-war-btn"
-          style="
-            background:#d6ad45;
-            color:#111;
-            border:0;
-            border-radius:8px;
-            padding:11px 16px;
-            font-weight:bold;
-            cursor:pointer;
-          ">
-          📚 Practice Again
-        </button>
+        <div style="
+          display:flex;
+          gap:10px;
+          flex-wrap:wrap;
+        ">
+
+          <button class="student-practice-war-btn"
+            style="
+              background:#d6ad45;
+              color:#111;
+              border:0;
+              border-radius:8px;
+              padding:11px 16px;
+              font-weight:bold;
+              cursor:pointer;
+            ">
+            📚 Practice Again
+          </button>
+
+          <button class="student-war-ranking-btn"
+            style="
+              background:#252525;
+              color:#e8c66a;
+              border:1px solid #d6ad45;
+              border-radius:8px;
+              padding:11px 16px;
+              font-weight:bold;
+              cursor:pointer;
+            ">
+            🏆 View Rankings
+          </button>
+
+        </div>
       `;
 
-      card.querySelector('button').addEventListener('click', () => {
-        openStudentPracticeWar(war);
-      });
+      card.querySelector('.student-practice-war-btn')
+        .addEventListener('click', () => {
+          openStudentPracticeWar(war);
+        });
+
+      card.querySelector('.student-war-ranking-btn')
+        .addEventListener('click', () => {
+          loadWarRankings(war.warId, war.warName);
+        });
 
       list.appendChild(card);
 
@@ -1628,6 +1656,7 @@ async function loadStudentPracticeWars() {
     `;
   }
 }
+
 async function openStudentPracticeWar(war) {
 
   const token = sessionStorage.getItem('gkStudentToken');
