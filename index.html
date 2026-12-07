@@ -618,7 +618,9 @@ async function selectAnswer(selected) {
       .trim()
       .toUpperCase();
 
-    const isCorrect = Boolean(result.isCorrect);
+  const isCorrect =
+  result.isCorrect === true ||
+  String(result.isCorrect).trim().toUpperCase() === 'TRUE';
     const isTimeout = selected === 'TIMEOUT';
 
     if (isCorrect) {
