@@ -617,29 +617,33 @@ async function selectAnswer(selected) {
     const correct = String(result.correctAnswer || '')
       .trim()
       .toUpperCase();
+const isTimeout = selected === 'TIMEOUT';
 
-  const isCorrect =
-  result.isCorrect === true ||
-  String(result.isCorrect).trim().toUpperCase() === 'TRUE';
-    const isTimeout = selected === 'TIMEOUT';
+const isCorrect =
+  !isTimeout &&
+  selected.trim().toUpperCase() === correct;
 
-    if (isCorrect) {
-      quizScore++;
-    }
-const selectedButton = isTimeout ? null : Array.from(buttons).find(
-  button => button.getAttribute('onclick') === "selectAnswer('" + selected + "')"
-);
-   
+if (isCorrect) {
+  quizScore++;
+}
 
-    if (selectedButton) {
-      selectedButton.style.border = isCorrect
-        ? '2px solid #22c55e'
-        : '2px solid #ef4444';
+buttons.forEach(button => {
+  const match = button.getAttribute('onclick')
+    .match(/selectAnswer\('([A-D])'\)/);
 
-      selectedButton.style.background = isCorrect
-        ? '#153c2a'
-        : '#3b1c25';
-    }
+  if (!match) return;
+
+  const option = match[1];
+
+  if (option === correct) {
+    button.style.border = '2px solid #22c55e';
+    button.style.background = '#153c2a';
+  } else if (option === selected && !isCorrect) {
+    button.style.border = '2px solid #ef4444';
+    button.style.background = '#3b1c25';
+  }
+});
+
 
     const content = document.getElementById('quizContent');
 
