@@ -1784,9 +1784,12 @@ async function openPracticeSubject(subject) {
 }
 
 function backToPracticeSubjects() {
- document.getElementById('practiceTopicsPanel').style.display = 'none';
- document.getElementById('practiceQuizPanel').style.display = 'none';
- document.getElementById('practiceSubjects').style.display = 'flex';
+  document.getElementById('practiceTopicsPanel').style.display = 'none';
+  document.getElementById('practiceQuizPanel').style.display = 'none';
+  document.getElementById('practiceSubjects').style.display = 'flex';
+  document.getElementById('completedWarsPanel').style.display = 'block';
+
+  practiceWarId = '';
 }
 
 async function openPracticeTopic(topic) {
