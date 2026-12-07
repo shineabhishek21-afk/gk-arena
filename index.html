@@ -1233,10 +1233,17 @@ function navigate(id){
   renderArenaWars();
  }
 
- if(id==='practice'){
-  loadStudentPracticeWars();
- }
+if(id==='practice'){
+  document.getElementById('completedWarsPanel').style.display = 'block';
+  document.getElementById('practiceSubjects').style.display = 'flex';
+  document.getElementById('practiceTopicsPanel').style.display = 'none';
+  document.getElementById('practiceQuizPanel').style.display = 'none';
 
+  practiceWarId = '';
+  practiceWarName = '';
+
+  loadStudentPracticeWars();
+}
  document.querySelectorAll('.view').forEach(v=>{
   v.classList.remove('active');
  });
