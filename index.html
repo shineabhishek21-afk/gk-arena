@@ -1620,6 +1620,74 @@ async function loadStudentPracticeWars() {
     `;
   }
 }
+async function openStudentPracticeWar(war) {
+
+  const token = sessionStorage.getItem('gkStudentToken');
+
+  if (!token) {
+    showToast('Please login first.');
+    return;
+  }
+
+  practiceWarId = war.warId;
+  practiceSubject = '';
+  practiceTopic = '';
+  practiceQuestions = [];
+  practiceQuestionIndex = 0;
+  practiceAnswerLocked = false;
+
+  document.getElementById('completedWarsPanel').style.display = 'none';
+  document.getElementById('practiceSubjects').style.display = 'none';
+  document.getElementById('practiceTopicsPanel').style.display = 'none';
+  document.getElementById('practiceQuizPanel').style.display = 'block';
+
+  document.getElementById('practiceQuizPanel').scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+
+  showToast('Loading your completed War...');
+
+  try {
+
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain'
+      },
+      body: JSON.stringify({
+        action: 'getStudentPracticeQuestions',
+        token: token,
+        warId: war.warId
+      })
+    });
+
+    const data = await response.json();
+
+    if (!data.success) {
+      showToast(data.message || 'Unable to load questions.');
+      return;
+    }
+
+    practiceQuestions = data.questions || [];
+
+    if (practiceQuestions.length === 0) {
+      showToast('No practice questions found.');
+      return;
+    }
+
+    practiceQuestionIndex = 0;
+    practiceAnswerLocked = false;
+
+    renderPracticeQuestion();
+
+  } catch (error) {
+
+    console.error(error);
+    showToast('Error loading practice questions.');
+
+  }
+}  
 async function openPracticeSubject(subject) {
  const token = sessionStorage.getItem('gkStudentToken');
 
