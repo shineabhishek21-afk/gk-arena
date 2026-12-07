@@ -718,6 +718,7 @@ function nextQuestion(){
 }
 
 
+
 async function showWarResults() {
  const content = document.getElementById('quizContent');
 
@@ -726,7 +727,6 @@ async function showWarResults() {
   return;
  }
 
- // Keep the original completion time when retrying a save
  if (quizTimeTaken <= 0) {
   quizTimeTaken = Math.floor((Date.now() - quizStartTime) / 1000);
  }
@@ -757,7 +757,7 @@ async function showWarResults() {
   </div>`;
 
  try {
-  // 1. Save the official result in the backend
+  // 1. Save the official result
   const response = await fetch(API_URL, {
    method: 'POST',
    headers: {
@@ -777,7 +777,6 @@ async function showWarResults() {
    throw new Error(result.message || 'Official result could not be saved.');
   }
 
-  // 2. Use the official score returned by the backend
   const official = result.result;
 
   const correct = Number(official.score);
@@ -803,7 +802,7 @@ async function showWarResults() {
    completedAt: new Date().toLocaleString()
   };
 
-  // 3. Keep local history without duplicate entries
+  // 2. Keep local history without duplicate entries
   try {
    let warHistory = JSON.parse(
     localStorage.getItem('gkArenaResults') || '[]'
@@ -829,7 +828,7 @@ async function showWarResults() {
    console.error('Local history error:', storageError);
   }
 
-  // 4. Display the official result
+  // 3. Display the official result
   content.innerHTML = `
    <div style="background:#111c2e;border:1px solid #26354c;border-radius:22px;padding:24px;text-align:center">
 
@@ -846,7 +845,7 @@ async function showWarResults() {
     </p>
 
     <p id="practiceTransferStatus" style="font-size:13px;color:#94a3b8;margin-bottom:18px">
-     ⏳ Adding questions to Practice...
+     ⏳ Saving your personal Practice questions...
     </p>
 
     <div style="background:#172238;border-radius:18px;padding:22px;margin-bottom:20px">
@@ -895,7 +894,7 @@ async function showWarResults() {
    </div>
   `;
 
-  // 5. Make completed War questions available in Practice
+  // 4. Save questions for this student only
   try {
    const practiceResponse = await fetch(API_URL, {
     method: 'POST',
@@ -903,7 +902,7 @@ async function showWarResults() {
      'Content-Type': 'text/plain;charset=utf-8'
     },
     body: JSON.stringify({
-     action: 'makeWarAvailableForPractice',
+     action: 'saveStudentPracticeWar',
      token: studentToken,
      warId: completedWarId
     })
@@ -915,22 +914,25 @@ async function showWarResults() {
 
    if (status) {
     if (practiceResult.success) {
-     status.textContent = '✅ War questions are now available in Practice!';
+     status.textContent =
+      '✅ This War is now available in your personal Practice section!';
      status.style.color = '#4ade80';
     } else {
-     status.textContent = '⚠️ Practice update: ' +
+     status.textContent =
+      '⚠️ Practice update: ' +
       (practiceResult.message || 'Please try again later.');
      status.style.color = '#fbbf24';
     }
    }
 
   } catch (practiceError) {
-   console.error('Practice transfer error:', practiceError);
+   console.error('Personal Practice save error:', practiceError);
 
    const status = document.getElementById('practiceTransferStatus');
 
    if (status) {
-    status.textContent = '⚠️ Could not update Practice. Please try again later.';
+    status.textContent =
+     '⚠️ Could not save Practice questions. Please try again later.';
     status.style.color = '#fbbf24';
    }
   }
@@ -959,8 +961,6 @@ async function showWarResults() {
    </div>`;
  }
 }
-
-
 
 
 function retryWar(){
