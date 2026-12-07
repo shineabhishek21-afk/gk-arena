@@ -1906,6 +1906,7 @@ function renderPracticeQuestion() {
   </div>`;
 }
 
+
 async function checkPracticeAnswer(selectedAnswer) {
  if (practiceAnswerLocked) return;
 
@@ -1920,21 +1921,34 @@ async function checkPracticeAnswer(selectedAnswer) {
  });
 
  const q = practiceQuestions[practiceQuestionIndex];
+ const token = sessionStorage.getItem('gkStudentToken');
 
  try {
+
+  // Choose the correct backend action
+  const requestBody = practiceWarId
+   ? {
+      action: 'checkStudentPracticeWarAnswer',
+      token: token,
+      warId: practiceWarId,
+      questionNo: q.questionNo,
+      selectedAnswer: selectedAnswer
+     }
+   : {
+      action: 'checkPracticeAnswer',
+      token: token,
+      subject: practiceSubject,
+      topic: practiceTopic,
+      questionNo: q.questionNo,
+      selectedAnswer: selectedAnswer
+     };
+
   const response = await fetch(API_URL, {
    method: 'POST',
    headers: {
     'Content-Type': 'text/plain;charset=utf-8'
    },
-   body: JSON.stringify({
-    action: 'checkPracticeAnswer',
-    token: sessionStorage.getItem('gkStudentToken'),
-    subject: practiceSubject,
-    topic: practiceTopic,
-    questionNo: q.questionNo,
-    selectedAnswer: selectedAnswer
-   })
+   body: JSON.stringify(requestBody)
   });
 
   const result = await response.json();
@@ -1943,12 +1957,16 @@ async function checkPracticeAnswer(selectedAnswer) {
    throw new Error(result.message || 'Could not check answer.');
   }
 
-  const correct = String(result.correctAnswer || '').toUpperCase();
+  const correct = String(result.correctAnswer || '')
+   .trim()
+   .toUpperCase();
+
   const isCorrect = Boolean(result.isCorrect);
 
   buttons.forEach(button => {
    const letter = button.querySelector('strong').textContent
-    .replace('.', '');
+    .replace('.', '')
+    .trim();
 
    if (letter === correct) {
     button.style.border = '2px solid #22c55e';
@@ -2005,6 +2023,7 @@ async function checkPracticeAnswer(selectedAnswer) {
   content.appendChild(feedback);
 
  } catch (error) {
+
   practiceAnswerLocked = false;
 
   buttons.forEach(button => {
@@ -2015,6 +2034,7 @@ async function checkPracticeAnswer(selectedAnswer) {
   showToast(error.message || 'Could not check answer.');
  }
 }
+
 
 function nextPracticeQuestion() {
  practiceQuestionIndex++;
