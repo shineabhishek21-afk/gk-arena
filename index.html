@@ -1867,8 +1867,17 @@ async function openPracticeTopic(topic) {
 }
 
 function backToPracticeTopics() {
- document.getElementById('practiceQuizPanel').style.display = 'none';
- document.getElementById('practiceTopicsPanel').style.display = 'block';
+  document.getElementById('practiceQuizPanel').style.display = 'none';
+
+  if (practiceWarId) {
+    practiceWarId = '';
+
+    document.getElementById('completedWarsPanel').style.display = 'block';
+    document.getElementById('practiceSubjects').style.display = 'flex';
+    document.getElementById('practiceTopicsPanel').style.display = 'none';
+  } else {
+    document.getElementById('practiceTopicsPanel').style.display = 'block';
+  }
 }
 
 function renderPracticeQuestion() {
