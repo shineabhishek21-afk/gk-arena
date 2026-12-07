@@ -2260,9 +2260,8 @@ async function loadWarRankings(warId, warName) {
 }
 
 function closeWarRankings() {
- document.getElementById('warRankingsPanel').style.display = 'none';
- document.getElementById('arenaWars').style.display = 'block';
-}  
+ navigate(window.rankingsReturnView || 'arena');
+}
 function escapeWarReviewText(value) {
  return String(value ?? '').replace(/[&<>"']/g, char => ({
   '&':'&amp;',
