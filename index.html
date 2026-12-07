@@ -1490,7 +1490,7 @@ let practiceTopic = '';
 let practiceQuestions = [];
 let practiceQuestionIndex = 0;
 let practiceAnswerLocked = false;
-
+let practiceWarId = '';
 function practiceEscape(value) {
  return String(value ?? '').replace(/[&<>"']/g, char => ({
   '&':'&amp;',
