@@ -2051,30 +2051,76 @@ async function checkPracticeAnswer(selectedAnswer) {
 }
 
 
+
 function nextPracticeQuestion() {
- practiceQuestionIndex++;
+  practiceQuestionIndex++;
 
- if (practiceQuestionIndex < practiceQuestions.length) {
-  renderPracticeQuestion();
-  return;
- }
+  if (practiceQuestionIndex < practiceQuestions.length) {
+    renderPracticeQuestion();
+    return;
+  }
 
- document.getElementById('practiceQuestionContent').innerHTML = `
-  <div class="empty">
-   <div class="empty-icon">🏆</div>
-   <h3>Practice Completed!</h3>
-   <p>You have completed all questions in this topic.</p>
-   <p style="margin-top:10px">You can practise this topic again anytime.</p>
-   <button onclick="openPracticeTopic(practiceTopic)"
-    style="margin-top:18px;padding:13px 20px;border:0;border-radius:12px;background:#60a5fa;color:#0b1220;font-weight:bold">
-    ↻ Practise Again
-   </button>
-   <button onclick="backToPracticeTopics()"
-    style="margin-top:12px;padding:13px 20px;border:1px solid #26354c;border-radius:12px;background:#172238;color:#f1f5f9;font-weight:bold">
-    ← Back to Topics
-   </button>
-  </div>`;
+  const content = document.getElementById('practiceQuestionContent');
+
+  // Completed Live War practice
+  if (practiceWarId) {
+    const completedWarId = practiceWarId;
+    const completedWarName = practiceWarName || 'Completed Live War';
+
+    content.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">🏆</div>
+        <h3>Live War Practice Completed!</h3>
+        <p>You have completed all questions in ${practiceEscape(completedWarName)}.</p>
+        <p style="margin-top:10px">
+          Your practice attempts do not affect your official score or rankings.
+        </p>
+
+        <button id="practiceWarAgainBtn"
+          style="margin-top:18px;padding:13px 20px;border:0;border-radius:12px;background:#60a5fa;color:#0b1220;font-weight:bold">
+          ↻ Practise Again
+        </button>
+
+        <button id="backToCompletedWarsBtn"
+          style="margin-top:12px;padding:13px 20px;border:1px solid #26354c;border-radius:12px;background:#172238;color:#f1f5f9;font-weight:bold">
+          ← Back to Completed Wars
+        </button>
+      </div>`;
+
+    document.getElementById('practiceWarAgainBtn').onclick = function() {
+      openStudentPracticeWar({
+        warId: completedWarId,
+        warName: completedWarName
+      });
+    };
+
+    document.getElementById('backToCompletedWarsBtn').onclick = function() {
+      backToPracticeTopics();
+    };
+
+    return;
+  }
+
+  // Normal subject/topic practice completion
+  content.innerHTML = `
+    <div class="empty">
+      <div class="empty-icon">🏆</div>
+      <h3>Practice Completed!</h3>
+      <p>You have completed all questions in this topic.</p>
+      <p style="margin-top:10px">You can practise this topic again anytime.</p>
+
+      <button onclick="openPracticeTopic(practiceTopic)"
+        style="margin-top:18px;padding:13px 20px;border:0;border-radius:12px;background:#60a5fa;color:#0b1220;font-weight:bold">
+        ↻ Practise Again
+      </button>
+
+      <button onclick="backToPracticeTopics()"
+        style="margin-top:12px;padding:13px 20px;border:1px solid #26354c;border-radius:12px;background:#172238;color:#f1f5f9;font-weight:bold">
+        ← Back to Topics
+      </button>
+    </div>`;
 }
+
   
 function showToast(msg){
  const t=document.getElementById('toast');
