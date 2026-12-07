@@ -1666,7 +1666,7 @@ async function loadStudentPracticeWars() {
 
       card.querySelector('.student-war-ranking-btn')
         .addEventListener('click', () => {
-          loadWarRankings(war.warId, war.warName);
+      loadWarRankings(war.warId, war.warName, 'practice');  
         });
 
       list.appendChild(card);
