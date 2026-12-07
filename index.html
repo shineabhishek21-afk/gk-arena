@@ -1632,6 +1632,8 @@ async function openStudentPracticeWar(war) {
 
   practiceWarId = war.warId;
   practiceWarName = war.warName || 'Completed Live War';
+  document.getElementById('practiceTopicTitle').textContent =
+  practiceWarName + ' — Practice';
   practiceSubject = '';
   practiceTopic = '';
   practiceQuestions = [];
