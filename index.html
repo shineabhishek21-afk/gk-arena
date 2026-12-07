@@ -1218,6 +1218,7 @@ async function renderProgress(){
 
 
 
+
 function navigate(id){
 
  if(id==='progress'){
@@ -1230,6 +1231,10 @@ function navigate(id){
 
  if(id==='arena'){
   renderArenaWars();
+ }
+
+ if(id==='practice'){
+  loadStudentPracticeWars();
  }
 
  document.querySelectorAll('.view').forEach(v=>{
