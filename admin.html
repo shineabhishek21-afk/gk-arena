@@ -261,7 +261,11 @@ function renderDatabaseWars(wars) {
           ${escapeHtml(w.timer)} seconds/question
         </div>
         <p class="green"><b>${escapeHtml(status)}</b></p>
-        ${actionButton}
+${actionButton}
+<button class="danger"
+  onclick="deleteWar('${warId}')">
+  Delete War
+</button>
       </div>
     `;
   }).join("");
