@@ -575,6 +575,241 @@ async function loginAdmin() {
 }
   
 
+let questionBankQuestions = [];
+let selectedQuestionIds = new Set();
+
+async function loadQuestionBankSubjects() {
+  const select = document.getElementById("bankSubject");
+
+  select.innerHTML = '<option value="">Loading subjects...</option>';
+
+  try {
+    const result = await adminApi("getQuestionBankSubjects");
+
+    if (!result.success) {
+      select.innerHTML = '<option value="">Unable to load subjects</option>';
+      return;
+    }
+
+    const subjects = result.subjects || [];
+
+    select.innerHTML = '<option value="">Select Subject</option>';
+
+    subjects.forEach(subject => {
+      const option = document.createElement("option");
+      option.value = subject;
+      option.textContent = subject;
+      select.appendChild(option);
+    });
+
+    select.onchange = loadQuestionBankTopics;
+
+  } catch (error) {
+    select.innerHTML = '<option value="">Connection failed</option>';
+  }
+}
+
+async function loadQuestionBankTopics() {
+  const subject = document.getElementById("bankSubject").value;
+  const topicSelect = document.getElementById("bankTopic");
+
+  topicSelect.innerHTML = '<option value="">Loading topics...</option>';
+  topicSelect.disabled = true;
+
+  questionBankQuestions = [];
+  selectedQuestionIds.clear();
+  updateSelectedQuestionCount();
+
+  document.getElementById("questionBankList").textContent =
+    "Loading topics...";
+
+  if (!subject) {
+    topicSelect.innerHTML = '<option value="">Select a subject first</option>';
+    return;
+  }
+
+  try {
+    const result = await adminApi("getQuestionBankTopics", {
+      subject: subject
+    });
+
+    if (!result.success) {
+      topicSelect.innerHTML = '<option value="">Unable to load topics</option>';
+      return;
+    }
+
+    const topics = result.topics || [];
+
+    topicSelect.innerHTML = '<option value="">Select Topic</option>';
+
+    topics.forEach(topic => {
+      const option = document.createElement("option");
+      option.value = topic;
+      option.textContent = topic;
+      topicSelect.appendChild(option);
+    });
+
+    topicSelect.disabled = false;
+    topicSelect.onchange = loadQuestionBankQuestions;
+
+    document.getElementById("questionBankList").textContent =
+      "Select a topic to view questions.";
+
+  } catch (error) {
+    topicSelect.innerHTML = '<option value="">Connection failed</option>';
+  }
+}
+
+async function loadQuestionBankQuestions() {
+  const subject = document.getElementById("bankSubject").value;
+  const topic = document.getElementById("bankTopic").value;
+  const container = document.getElementById("questionBankList");
+
+  questionBankQuestions = [];
+  selectedQuestionIds.clear();
+  updateSelectedQuestionCount();
+
+  if (!subject || !topic) {
+    container.textContent = "Select a subject and topic.";
+    return;
+  }
+
+  container.textContent = "Loading questions...";
+
+  try {
+    const result = await adminApi("getQuestionBankQuestions", {
+      subject: subject,
+      topic: topic
+    });
+
+    if (!result.success) {
+      container.textContent = result.message || "Unable to load questions.";
+      return;
+    }
+
+    questionBankQuestions = result.questions || [];
+
+    if (questionBankQuestions.length === 0) {
+      container.textContent = "No questions found for this topic.";
+      return;
+    }
+
+    container.innerHTML = questionBankQuestions.map((q, index) => `
+      <div class="war">
+        <label style="display:flex;gap:10px;align-items:flex-start">
+          <input type="checkbox"
+            class="bank-question-checkbox"
+            data-question-id="${escapeHtml(q.questionId)}"
+            style="width:18px;margin-top:2px">
+          <span>
+            <b>Question ${index + 1}</b><br>
+            ${escapeHtml(q.question)}
+          </span>
+        </label>
+        <div class="note">
+          A. ${escapeHtml(q.optionA)}<br>
+          B. ${escapeHtml(q.optionB)}<br>
+          C. ${escapeHtml(q.optionC)}<br>
+          D. ${escapeHtml(q.optionD)}
+        </div>
+      </div>
+    `).join("");
+
+    container.querySelectorAll(".bank-question-checkbox")
+      .forEach(checkbox => {
+        checkbox.addEventListener("change", function() {
+          const id = this.dataset.questionId;
+
+          if (this.checked) {
+            selectedQuestionIds.add(id);
+          } else {
+            selectedQuestionIds.delete(id);
+          }
+
+          updateSelectedQuestionCount();
+        });
+      });
+
+  } catch (error) {
+    container.textContent = "Connection failed. Please try again.";
+  }
+}
+
+function updateSelectedQuestionCount() {
+  const count = selectedQuestionIds.size;
+
+  document.getElementById("selectedQuestionCount").textContent =
+    "Selected questions: " + count;
+
+  document.getElementById("createWarButton").disabled = count === 0;
+}
+
+async function createNewWar() {
+  const button = document.getElementById("createWarButton");
+  const message = document.getElementById("createWarMessage");
+
+  const warName = document.getElementById("newWarName").value.trim();
+  const subject = document.getElementById("bankSubject").value;
+  const topic = document.getElementById("bankTopic").value;
+  const timer = Number(document.getElementById("newWarTimer").value);
+  const instructions =
+    document.getElementById("newWarInstructions").value.trim();
+
+  if (!warName || !subject || !topic) {
+    alert("Please enter a War name and select a subject and topic.");
+    return;
+  }
+
+  if (!Number.isInteger(timer) || timer < 1) {
+    alert("Please enter a valid timer.");
+    return;
+  }
+
+  if (selectedQuestionIds.size === 0) {
+    alert("Please select at least one question.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Creating War...";
+  message.textContent = "Please wait...";
+
+  try {
+    const result = await adminApi("createWarFromQuestionBank", {
+      warName: warName,
+      subject: subject,
+      topic: topic,
+      questionIds: Array.from(selectedQuestionIds),
+      timer: timer,
+      instructions: instructions
+    });
+
+    if (!result.success) {
+      message.textContent = result.message || "War creation failed.";
+      return;
+    }
+
+    message.textContent =
+      "War created successfully. Status: " + result.status;
+
+    alert("War created successfully as DRAFT!");
+
+    document.getElementById("newWarName").value = "";
+    document.getElementById("newWarInstructions").value = "";
+
+    selectedQuestionIds.clear();
+    updateSelectedQuestionCount();
+
+    await loadAdminWars();
+
+  } catch (error) {
+    message.textContent = "Connection failed. Please try again.";
+  } finally {
+    button.disabled = selectedQuestionIds.size === 0;
+    button.textContent = "Create War";
+  }
+}
+
 function escapeHtml(s){
  return String(s).replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
