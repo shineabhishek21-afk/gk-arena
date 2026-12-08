@@ -297,6 +297,31 @@ document.getElementById("selectedWarInfo").textContent =
 
 
 let databaseWars = [];
+async function deleteWar(warId) {
+  const confirmed = confirm(
+    "Permanently delete this War and its remaining live questions? Practice questions and official results will remain untouched."
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const result = await adminApi("deleteAdminWar", {
+      warId: warId
+    });
+
+    if (!result.success) {
+      alert(result.message || "Unable to delete War.");
+      return;
+    }
+
+    alert("War deleted successfully.");
+
+    await loadAdminWars();
+
+  } catch (error) {
+    alert("Connection error. Please try again.");
+  }
+}  
 
 function populateWarSelector(wars) {
   databaseWars = wars || [];
