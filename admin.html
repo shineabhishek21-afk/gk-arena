@@ -63,9 +63,50 @@ button{
 </div>
 </header>
 
+<!-- CREATE NEW WAR -->
+<div class="card">
+  <h2>⚔️ Create New War</h2>
+
+  <label>War Name</label>
+  <input id="newWarName" placeholder="Enter War name">
+
+  <label>Select Subject</label>
+  <select id="bankSubject">
+    <option value="">Loading subjects...</option>
+  </select>
+
+  <label>Select Topic</label>
+  <select id="bankTopic" disabled>
+    <option value="">Select a subject first</option>
+  </select>
+
+  <label>Time per Question (seconds)</label>
+  <input id="newWarTimer" type="number" min="1" value="50">
+
+  <label>War Instructions</label>
+  <textarea id="newWarInstructions" rows="3"
+    placeholder="Enter instructions for participants"></textarea>
+
+  <label>Select Questions</label>
+
+  <div class="status note" id="questionBankList">
+    Select a subject and topic to view questions.
+  </div>
+
+  <p class="note" id="selectedQuestionCount">
+    Selected questions: 0
+  </p>
+
+  <button class="primary" id="createWarButton"
+    onclick="createNewWar()" disabled>
+    Create War
+  </button>
+
+  <p class="note" id="createWarMessage"></p>
+</div>
+
 <div class="card">
   <h2>⚔️ Manage Existing War</h2>
-
   <label>Select War</label>
   <select id="warSelect">
     <option value="">Loading Wars...</option>
