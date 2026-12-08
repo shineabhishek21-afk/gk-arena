@@ -89,9 +89,24 @@ button{
 
   <label>Select Questions</label>
 
-  <div class="status note" id="questionBankList">
-    Select a subject and topic to view questions.
-  </div>
+  <label>Quick Select Questions</label>
+
+<select id="questionSelectionMode">
+  <option value="">Choose selection option</option>
+  <option value="all">Select All Questions</option>
+  <option value="20">First 20 Questions</option>
+  <option value="30">First 30 Questions</option>
+  <option value="50">First 50 Questions</option>
+  <option value="manual">Manual Selection</option>
+</select>
+
+<button class="secondary" onclick="applyQuestionSelection()">
+  Apply Selection
+</button>
+
+<div class="status note" id="questionBankList">
+  Select a subject and topic to view questions.
+</div>
 
   <p class="note" id="selectedQuestionCount">
     Selected questions: 0
