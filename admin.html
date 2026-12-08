@@ -760,6 +760,45 @@ function updateSelectedQuestionCount() {
   document.getElementById("createWarButton").disabled = count === 0;
 }
 
+function applyQuestionSelection() {
+  const mode = document.getElementById("questionSelectionMode").value;
+  const checkboxes = document.querySelectorAll(
+    ".bank-question-checkbox"
+  );
+
+  if (!mode) {
+    alert("Please choose a question selection option.");
+    return;
+  }
+
+  if (mode === "manual") {
+    alert("Manual selection enabled. Select questions using the checkboxes.");
+    return;
+  }
+
+  let limit;
+
+  if (mode === "all") {
+    limit = checkboxes.length;
+  } else {
+    limit = Number(mode);
+  }
+
+  selectedQuestionIds.clear();
+
+  checkboxes.forEach((checkbox, index) => {
+    const selected = index < limit;
+
+    checkbox.checked = selected;
+
+    if (selected) {
+      selectedQuestionIds.add(checkbox.dataset.questionId);
+    }
+  });
+
+  updateSelectedQuestionCount();
+}
+
 async function createNewWar() {
   const button = document.getElementById("createWarButton");
   const message = document.getElementById("createWarMessage");
