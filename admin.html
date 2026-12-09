@@ -329,6 +329,7 @@ ${actionButton}
 
 
 
+
 async function changeWarStatus(warId, newStatus) {
   try {
     const result = await adminApi("setAdminWarStatus", {
@@ -343,8 +344,16 @@ async function changeWarStatus(warId, newStatus) {
 
     await loadAdminWars();
 
-document.getElementById("selectedWarInfo").textContent =
-  "War " + warId + " status updated to " + newStatus + ".";
+    // Update the old card's message only if it still exists.
+    const info = document.getElementById("selectedWarInfo");
+
+    if (info) {
+      info.textContent =
+        "War " + warId + " status updated to " + newStatus + ".";
+    }
+
+    alert("War status updated successfully!");
+
   } catch (error) {
     alert("Connection failed. Please try again.");
   }
