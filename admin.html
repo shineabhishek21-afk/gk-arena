@@ -435,15 +435,26 @@ function showSelectedWar() {
 }
 
 
+
 async function saveSelectedWar() {
   const button = document.querySelector(
     'button[onclick="saveSelectedWar()"]'
   );
 
-  const warId = document.getElementById("warSelect").value;
-  const warName = document.getElementById("warName").value.trim();
-  const timer = Number(document.getElementById("timer").value);
-  const instructions = document.getElementById("instructions").value.trim();
+  const select = document.getElementById("warSelect");
+  const nameInput = document.getElementById("warName");
+  const timerInput = document.getElementById("timer");
+  const instructionsInput = document.getElementById("instructions");
+
+  // Stop safely if the old Manage Existing War card is removed.
+  if (!select || !nameInput || !timerInput || !instructionsInput) {
+    return;
+  }
+
+  const warId = select.value;
+  const warName = nameInput.value.trim();
+  const timer = Number(timerInput.value);
+  const instructions = instructionsInput.value.trim();
 
   if (!warId) {
     alert("Please select a War first.");
@@ -455,8 +466,10 @@ async function saveSelectedWar() {
     return;
   }
 
-  button.disabled = true;
-  button.textContent = "Saving...";
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Saving...";
+  }
 
   try {
     const result = await adminApi("saveAdminWar", {
@@ -476,16 +489,23 @@ async function saveSelectedWar() {
     const savedWarId = warId;
     await loadAdminWars();
 
-    document.getElementById("warSelect").value = savedWarId;
-    showSelectedWar();
+    const updatedSelect = document.getElementById("warSelect");
+
+    if (updatedSelect) {
+      updatedSelect.value = savedWarId;
+      showSelectedWar();
+    }
 
   } catch (error) {
     alert("Save failed. Please try again.");
   } finally {
-    button.disabled = false;
-    button.textContent = "Save War Changes";
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Save War Changes";
+    }
   }
 }
+
 
 async function loadPendingStudents() {
   const container = document.getElementById("pendingStudents");
